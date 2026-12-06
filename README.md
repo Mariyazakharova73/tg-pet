@@ -32,7 +32,7 @@ npm.cmd run dev
 
 ## Подключение к Telegram
 
-1. Создай проект Supabase и выполни [миграцию](supabase/migrations/20261206110000_telegram_organizer.sql) в SQL Editor. В настройках проекта возьми Project URL и серверный Secret key с префиксом `sb_secret_`.
+1. Создай проект Supabase и выполни в SQL Editor по порядку [создание схемы](supabase/migrations/20261206110000_telegram_organizer.sql) и [исправление редактирования записей](supabase/migrations/20261206120000_fix_record_updates.sql). Если схема уже создана, выполни только вторую миграцию. В настройках проекта возьми Project URL и серверный Secret key с префиксом `sb_secret_`.
 2. Импортируй репозиторий в Vercel как проект Next.js. Добавь четыре переменные из [.env.example](.env.example) в настройки окружения Production. Для `TELEGRAM_BOT_TOKEN` используй новый токен из BotFather. Для локальной работы с настройками можно скопировать шаблон в `.env.local`. Храни токен и ключ Supabase только в серверных переменных окружения.
 3. Разверни приложение и возьми его публичный HTTPS-адрес. В @BotFather открой `/mybots` → `@zakharov_family_bot` → Bot Settings → Configure Mini App. Включи Main Mini App и укажи HTTPS-адрес. Приложение использует Main Mini App для ссылок с `startapp`, в том числе для семейных приглашений. При желании добавь кнопку «Открыть Вместе» в чате через `/setmenubutton`.
 4. Открой [«Вместе» в Telegram](https://t.me/zakharov_family_bot?startapp), создай семью и добавь тестовую покупку. Закрой и открой приложение снова, чтобы проверить сохранение. Для проверки синхронизации создай приглашение и открой его со второго аккаунта.
