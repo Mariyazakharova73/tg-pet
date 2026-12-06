@@ -1,6 +1,6 @@
 import "server-only";
 
-import { invitationCodePattern } from "@/_pages/organizer/model/organizer-command";
+import { invitationCodePattern, type OrganizerCommand } from "@/_pages/organizer/model/organizer-command";
 import { isLocalDate } from "@/shared/lib/local-date";
 import { isRecordVisibility } from "@/shared/model/record-visibility";
 
@@ -18,7 +18,7 @@ function recordId(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
-export function readCommand(input: Record<string, unknown>) {
+export function readCommand(input: Record<string, unknown>): OrganizerCommand | null {
   const { action, id, list } = input;
   const details = object(input.details);
   if (action === "createInvite") return { action };
@@ -43,7 +43,7 @@ export function readCommand(input: Record<string, unknown>) {
     const name = text(family.name, 70);
     const yourName = text(family.yourName, 50);
     const members = family.members.map((member) => text(member, 50));
-    if (!name || !yourName || members.some((member) => !member)) return null;
+    if (!name || !yourName || !members.every((member) => member !== null)) return null;
     return { action, family: { name, yourName, members } };
   }
 

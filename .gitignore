@@ -4,3 +4,7 @@ dist/
 next-env.d.ts
 *.tsbuildinfo
 *.local
+
+.env
+.env.*
+!.env.example
