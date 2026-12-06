@@ -11,7 +11,7 @@ export function AppointmentRow({ appointment }: { appointment: Appointment }) {
         <strong>{appointment.title}</strong>
         <small>
           <VisibilityLabel visibility={appointment.visibility} /> {appointment.person} <i>•</i>{" "}
-          {formatLocalDate(appointment.date)}, {appointment.time}
+          <span className="appointment-date">{formatLocalDate(appointment.date)}, {appointment.time}</span>
         </small>
       </div>
       {appointment.companion && (

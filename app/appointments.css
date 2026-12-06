@@ -7,6 +7,18 @@
   overflow-wrap: anywhere;
 }
 
+.appointment-card .appointment-time,
+.appointment-row .appointment-date {
+  color: #355d51;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.appointment-time svg {
+  flex-shrink: 0;
+}
+
 .appointment-status {
   align-self: flex-start;
   padding: 3px 8px;

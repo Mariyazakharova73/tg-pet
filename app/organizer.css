@@ -44,6 +44,20 @@
   gap: 10px;
 }
 
+.task-row .row-main strong {
+  font-size: 16px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.task-row .task-date {
+  color: #355d51;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 .editable-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -230,7 +244,7 @@
 }
 .today-overview-link {
   color: inherit;
-  text-underline-offset: 0.18em;
+  text-decoration: none;
 }
 
 .today-overview-link:focus-visible {

@@ -2,8 +2,8 @@ import { useId, type KeyboardEvent, type ReactNode } from "react";
 import type { RecordVisibility } from "../model/record-visibility";
 
 const tabs = [
-  { value: "personal", label: "Мои" },
   { value: "family", label: "Общие" },
+  { value: "personal", label: "Мои" },
 ] as const;
 
 type Props = {
@@ -19,10 +19,10 @@ export function VisibilityTabs({ value, onChange, children }: Props) {
     let target: RecordVisibility;
     switch (event.key) {
       case "Home":
-        target = "personal";
+        target = tabs[0].value;
         break;
       case "End":
-        target = "family";
+        target = tabs[1].value;
         break;
       case "ArrowLeft":
       case "ArrowRight":

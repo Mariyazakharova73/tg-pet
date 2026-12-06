@@ -16,7 +16,8 @@ export function TaskRow({ task, onToggle }: Props) {
       details={
         <>
           <VisibilityLabel visibility={task.visibility} /> {task.owner} <i>•</i>{" "}
-          {overdue && <span className="overdue-label">Просрочено · </span>}{formatLocalDate(task.date)}
+          {overdue && <span className="overdue-label">Просрочено · </span>}
+          <time className="task-date" dateTime={task.date}>{formatLocalDate(task.date)}</time>
         </>
       }
       checked={task.done}

@@ -19,7 +19,6 @@ export function TasksSection({ tasks, onToggle, onAdd, onEdit, onRemove }: Props
   return (
     <div className="page-section">
       <SectionIntro
-        eyebrow="Личные и общие"
         title="Дела"
         description="Назначьте ответственного и укажите срок."
         action={<Button onClick={onAdd}><CirclePlus size={17} /> Новое дело</Button>}
