@@ -13,6 +13,7 @@ export type AppointmentDetails = {
   time: string;
   place: string;
   companion: string;
+  companionMemberId?: string;
   status: AppointmentStatus;
   visibility: RecordVisibility;
 };

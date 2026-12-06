@@ -66,11 +66,13 @@ export function readCommand(input: Record<string, unknown>): OrganizerCommand | 
     const person = text(details.person, 80);
     const place = text(details.place, 200, true);
     const companion = text(details.companion, 80, true);
-    const { status, time } = details;
+    const { status, time, companionMemberId } = details;
     if (!person || place === null || companion === null || typeof time !== "string"
       || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
+      || (companionMemberId !== undefined && (typeof companionMemberId !== "string"
+        || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(companionMemberId)))
       || (status !== "planned" && status !== "completed" && status !== "cancelled")) return null;
-    return { action, id, details: { title, person, date, time, place, companion, status, visibility } };
+    return { action, id, details: { title, person, date, time, place, companion, companionMemberId, status, visibility } };
   }
 
   return null;

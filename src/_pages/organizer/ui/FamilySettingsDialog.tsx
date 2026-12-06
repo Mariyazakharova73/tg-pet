@@ -8,7 +8,13 @@ import type { LocalFamily } from "../model/family";
 
 type Props = {
   family: LocalFamily;
-  cloud?: { editableFamily: boolean; editableMembers: string[]; invite?: ReactNode };
+  cloud?: {
+    editableFamily: boolean;
+    editableMembers: string[];
+    invite?: ReactNode;
+    reminderMembers?: { id: string; name: string }[];
+    reminderPermission?: ReactNode;
+  };
   onSave: (family: LocalFamily) => void | Promise<void>;
   onClose: () => void;
 };
@@ -67,6 +73,7 @@ export function FamilySettingsDialog({ family, cloud, onSave, onClose }: Props) 
         </div>
       </form>
       {cloud?.invite}
+      {cloud?.reminderPermission}
     </ModalDialog>
   );
 }

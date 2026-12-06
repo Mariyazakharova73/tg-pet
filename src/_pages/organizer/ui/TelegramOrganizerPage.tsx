@@ -5,6 +5,7 @@ import { useTelegramOrganizer } from "../model/useTelegramOrganizer";
 import { OrganizerView } from "./OrganizerView";
 import { TelegramFamilySetup } from "./TelegramFamilySetup";
 import { TelegramInvite } from "./TelegramInvite";
+import { TelegramReminderPermission } from "./TelegramReminderPermission";
 
 type TelegramWindow = Window & { Telegram?: { WebApp?: { initData?: string; ready: () => void } } };
 
@@ -37,6 +38,8 @@ export function TelegramOrganizerPage({ botUsername }: { botUsername: string }) 
           cloudSettings={{
             editableFamily: state.snapshot.isFamilyOwner,
             editableMembers: state.snapshot.managedMembers,
+            reminderMembers: state.snapshot.reminderMembers,
+            reminderPermission: state.snapshot.reminderMembers && <TelegramReminderPermission botUsername={botUsername} />,
             invite: state.snapshot.isFamilyOwner && <TelegramInvite botUsername={botUsername} createInvite={async () => {
               const { invite } = await send({ action: "createInvite" });
               if (!invite) throw new Error("Ссылка не получена. Попробуйте ещё раз.");

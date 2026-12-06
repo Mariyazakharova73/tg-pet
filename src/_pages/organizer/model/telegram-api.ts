@@ -6,6 +6,7 @@ export type TelegramSnapshot = {
   accountName: string;
   isFamilyOwner: boolean;
   managedMembers: string[];
+  reminderMembers?: { id: string; name: string }[];
   startInvite: string | null;
   invite: string | null;
 };
@@ -44,6 +45,7 @@ export async function requestTelegram(command?: OrganizerCommand | { action: "si
     accountName: result.accountName,
     isFamilyOwner: result.isFamilyOwner === true,
     managedMembers: result.managedMembers,
+    reminderMembers: result.reminderMembers,
     startInvite: readInvite(result.startInvite),
     invite: readInvite(result.invite),
   };

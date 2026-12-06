@@ -7,13 +7,13 @@ import { compareAppointments } from "../model/organizer-data";
 
 type Props = {
   appointments: Appointment[];
-  onAdd: (visibility: RecordVisibility) => void;
+  onAdd: () => void;
   onEdit: (appointment: Appointment) => void;
   onRemove: (appointment: Appointment) => void;
 };
 
 export function AppointmentsSection({ appointments, onAdd, onEdit, onRemove }: Props) {
-  const [tab, setTab] = useState<RecordVisibility>("personal");
+  const [tab, setTab] = useState<RecordVisibility>("family");
   const sorted = appointments.filter((appointment) => appointment.visibility === tab).sort((a, b) => (
     Number(a.status !== "planned") - Number(b.status !== "planned") || compareAppointments(a, b)
   ));
@@ -23,7 +23,7 @@ export function AppointmentsSection({ appointments, onAdd, onEdit, onRemove }: P
         eyebrow="Личные и общие"
         title="Приёмы"
         description="Дата, место и сопровождающий для каждого визита."
-        action={<Button onClick={() => onAdd(tab)}><CirclePlus size={17} /> Добавить приём</Button>}
+        action={<Button onClick={onAdd}><CirclePlus size={17} /> Добавить приём</Button>}
       />
       <VisibilityTabs value={tab} onChange={setTab}>
         <div className="appointment-list">

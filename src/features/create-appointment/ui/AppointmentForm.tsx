@@ -11,15 +11,17 @@ import { Button, ModalDialog, VisibilityField } from "@/shared/ui";
 
 type Props = {
   initial?: AppointmentDetails;
-  defaultVisibility?: RecordVisibility;
+  reminderMembers?: { id: string; name: string }[];
   onSave: (appointment: AppointmentDetails) => void | Promise<void>;
   onCancel: () => void;
 };
 
-export function AppointmentForm({ initial, defaultVisibility = "family", onSave, onCancel }: Props) {
+export function AppointmentForm({ initial, reminderMembers, onSave, onCancel }: Props) {
   const [error, setError] = useState("");
   const saving = useAsyncAction();
-  const [visibility, setVisibility] = useState(initial?.visibility ?? defaultVisibility);
+  const [visibility, setVisibility] = useState<RecordVisibility>(initial?.visibility ?? "family");
+  const [companionId, setCompanionId] = useState(initial?.companionMemberId ?? "");
+  const linkedCompanion = reminderMembers?.find(({ id }) => id === companionId);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,7 +44,8 @@ export function AppointmentForm({ initial, defaultVisibility = "family", onSave,
       date,
       time,
       place: formText(data, "place"),
-      companion: formText(data, "companion"),
+      companion: linkedCompanion?.name ?? formText(data, "companion"),
+      companionMemberId: linkedCompanion?.id,
       status,
       visibility,
     }));
@@ -78,10 +81,22 @@ export function AppointmentForm({ initial, defaultVisibility = "family", onSave,
           Адрес
           <input name="place" maxLength={200} defaultValue={initial?.place} />
         </label>
-        <label className="organizer-field">
-          Сопровождающий
-          <input name="companion" maxLength={80} defaultValue={initial?.companion} placeholder="Если нужен" />
-        </label>
+        {reminderMembers && (
+          <label className="organizer-field">
+            Сопровождающий из семьи
+            <select value={linkedCompanion?.id ?? ""} onChange={(event) => setCompanionId(event.target.value)} aria-describedby="companion-reminder-hint">
+              <option value="">Не выбран</option>
+              {reminderMembers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </label>
+        )}
+        {reminderMembers && <p id="companion-reminder-hint" className="field-hint">Участник получит напоминание в день приёма в 08:00 по Ульяновску, если разрешил сообщения от бота.</p>}
+        {!linkedCompanion && (
+          <label className="organizer-field">
+            {reminderMembers ? "Имя другого сопровождающего" : "Сопровождающий"}
+            <input name="companion" maxLength={80} defaultValue={initial?.companion} placeholder="Если нужен" />
+          </label>
+        )}
         <label className="organizer-field">
           Статус
           <select name="status" defaultValue={initial?.status ?? "planned"}>

@@ -19,7 +19,6 @@ type Props = {
   | {
       kind: "task";
       initial?: TaskDetails;
-      defaultVisibility?: RecordVisibility;
       assignees: readonly [string, ...string[]];
       onSave: (details: TaskDetails) => void | Promise<void>;
     }
@@ -30,7 +29,7 @@ export function QuickAddDialog(props: Props) {
   const saving = useAsyncAction();
   const isShopping = props.kind === "shopping";
   const [visibility, setVisibility] = useState<RecordVisibility>(
-    props.kind === "task" ? props.initial?.visibility ?? props.defaultVisibility ?? "family" : "family",
+    props.kind === "task" ? props.initial?.visibility ?? "family" : "family",
   );
   const [assignee, setAssignee] = useState(
     props.kind === "task" ? props.initial?.owner ?? props.assignees[0] : "Вы",

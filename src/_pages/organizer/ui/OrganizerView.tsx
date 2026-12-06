@@ -3,7 +3,6 @@
 import { useState, type ComponentProps } from "react";
 import { AppointmentForm } from "@/features/create-appointment";
 import { QuickAddDialog } from "@/features/quick-add";
-import type { RecordVisibility } from "@/shared/model/record-visibility";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
 import { OrganizerSidebar, type OrganizerTab } from "@/widgets/organizer-sidebar";
 import { getOverview, type RecordList } from "../model/organizer-data";
@@ -22,7 +21,7 @@ const headings: Record<Exclude<OrganizerTab, "today">, string> = {
   appointments: "Приёмы",
 };
 
-type Selection = { kind: "shopping" | "task" | "appointment"; id?: number; visibility?: RecordVisibility };
+type Selection = { kind: "shopping" | "task" | "appointment"; id?: number };
 type Removal = { list: RecordList; id: number; title: string };
 
 type Props = {
@@ -78,8 +77,8 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
             appointments={upcomingAppointments}
             openCount={openItems.length}
             todayCount={todayCount}
-            onAdd={(kind) => setComposer({ kind, visibility: "personal" })}
-            onAddAppointment={() => setComposer({ kind: "appointment", visibility: "personal" })}
+            onAdd={(kind) => setComposer({ kind })}
+            onAddAppointment={() => setComposer({ kind: "appointment" })}
             onToggleItem={toggleItem}
             onToggleTask={toggleTask}
             onSelect={setActive}
@@ -98,7 +97,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
           <TasksSection
             tasks={tasks}
             onToggle={toggleTask}
-            onAdd={(visibility) => setComposer({ kind: "task", visibility })}
+            onAdd={() => setComposer({ kind: "task" })}
             onEdit={(task) => setComposer({ kind: "task", id: task.id })}
             onRemove={(task) => setRemoval({ list: "tasks", id: task.id, title: task.title })}
           />
@@ -106,7 +105,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
         {active === "appointments" && (
           <AppointmentsSection
             appointments={appointments}
-            onAdd={(visibility) => setComposer({ kind: "appointment", visibility })}
+            onAdd={() => setComposer({ kind: "appointment" })}
             onEdit={(appointment) => setComposer({ kind: "appointment", id: appointment.id })}
             onRemove={(appointment) => setRemoval({ list: "appointments", id: appointment.id, title: appointment.title })}
           />
@@ -127,7 +126,6 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
         <QuickAddDialog
           kind="task"
           initial={selectedTask}
-          defaultVisibility={composer.visibility}
           assignees={["Вы", ...family.members]}
           onClose={closeComposer}
           onSave={async (details) => {
@@ -139,7 +137,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
       {composer?.kind === "appointment" && (composer.id === undefined || selectedAppointment) && (
         <AppointmentForm
           initial={selectedAppointment}
-          defaultVisibility={composer.visibility}
+          reminderMembers={cloudSettings?.reminderMembers}
           onCancel={closeComposer}
           onSave={async (details) => {
             await organizer.saveAppointment(details, composer.id);

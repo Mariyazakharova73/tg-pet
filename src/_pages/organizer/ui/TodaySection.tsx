@@ -29,7 +29,7 @@ export function TodaySection({
     <div className="dashboard">
       <TodayWelcome count={todayCount} />
       <TodayQuickActions onAdd={onAdd} onAppointments={onAddAppointment} />
-      <div className="section-grid">
+      <div className="section-grid" id="today-overview" tabIndex={-1}>
         <AppointmentsPreview appointments={appointments.slice(0, 3)} onOpen={() => onSelect("appointments")} />
         <TasksPreview tasks={tasks} onOpen={() => onSelect("tasks")} onToggle={onToggleTask} />
         <ShoppingPreview

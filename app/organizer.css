@@ -228,3 +228,16 @@
     flex-direction: column;
   }
 }
+.today-overview-link {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+.today-overview-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+#today-overview {
+  scroll-margin-top: 16px;
+}

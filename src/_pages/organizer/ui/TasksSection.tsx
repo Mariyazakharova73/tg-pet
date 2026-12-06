@@ -7,13 +7,13 @@ import { Button, RecordActions, SectionIntro, VisibilityTabs } from "@/shared/ui
 type Props = {
   tasks: Task[];
   onToggle: (id: Task["id"]) => void;
-  onAdd: (visibility: RecordVisibility) => void;
+  onAdd: () => void;
   onEdit: (task: Task) => void;
   onRemove: (task: Task) => void;
 };
 
 export function TasksSection({ tasks, onToggle, onAdd, onEdit, onRemove }: Props) {
-  const [tab, setTab] = useState<RecordVisibility>("personal");
+  const [tab, setTab] = useState<RecordVisibility>("family");
   const sorted = tasks.filter((task) => task.visibility === tab)
     .sort((a, b) => Number(a.done) - Number(b.done) || a.date.localeCompare(b.date));
   return (
@@ -22,7 +22,7 @@ export function TasksSection({ tasks, onToggle, onAdd, onEdit, onRemove }: Props
         eyebrow="Личные и общие"
         title="Дела"
         description="Назначьте ответственного и укажите срок."
-        action={<Button onClick={() => onAdd(tab)}><CirclePlus size={17} /> Новое дело</Button>}
+        action={<Button onClick={onAdd}><CirclePlus size={17} /> Новое дело</Button>}
       />
       <VisibilityTabs value={tab} onChange={setTab}>
         <div className="full-panel">
