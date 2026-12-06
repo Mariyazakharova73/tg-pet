@@ -44,6 +44,24 @@
   gap: 10px;
 }
 
+.task-groups {
+  display: grid;
+  gap: 16px;
+}
+
+.task-group h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.completed-tasks > summary {
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .task-row .row-main strong {
   font-size: 16px;
   line-height: 1.35;
@@ -241,17 +259,4 @@
   .appointment-card .record-actions {
     flex-direction: column;
   }
-}
-.today-overview-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.today-overview-link:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-}
-
-#today-overview {
-  scroll-margin-top: 16px;
 }

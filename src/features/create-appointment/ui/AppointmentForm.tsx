@@ -11,12 +11,13 @@ import { Button, ModalDialog, VisibilityField } from "@/shared/ui";
 
 type Props = {
   initial?: AppointmentDetails;
+  reschedule?: boolean;
   reminderMembers?: { id: string; name: string }[];
   onSave: (appointment: AppointmentDetails) => void | Promise<void>;
   onCancel: () => void;
 };
 
-export function AppointmentForm({ initial, reminderMembers, onSave, onCancel }: Props) {
+export function AppointmentForm({ initial, reschedule = false, reminderMembers, onSave, onCancel }: Props) {
   const [error, setError] = useState("");
   const saving = useAsyncAction();
   const [visibility, setVisibility] = useState<RecordVisibility>(initial?.visibility ?? "family");
@@ -36,6 +37,10 @@ export function AppointmentForm({ initial, reminderMembers, onSave, onCancel }: 
       setError("Укажите пациента, врача или клинику, дату и время.");
       return;
     }
+    if (reschedule && new Date(`${date}T${time}`).getTime() <= Date.now()) {
+      setError("Выберите новую дату и время в будущем.");
+      return;
+    }
     if (status !== "planned" && status !== "completed" && status !== "cancelled") return;
 
     void saving.run(() => onSave({
@@ -53,14 +58,14 @@ export function AppointmentForm({ initial, reminderMembers, onSave, onCancel }: 
 
   return (
     <ModalDialog
-      title={initial ? "Редактировать приём" : "Новый приём"}
+      title={reschedule ? "Перенести приём" : initial ? "Редактировать приём" : "Новый приём"}
       icon={<Stethoscope size={22} />}
       onClose={() => saving.close(onCancel)}
     >
       <form onSubmit={submit}>
         <label className="organizer-field">
           Пациент
-          <input name="person" required autoFocus maxLength={80} defaultValue={initial?.person} placeholder="Например, Маша" />
+          <input name="person" required autoFocus={!reschedule} maxLength={80} defaultValue={initial?.person} placeholder="Например, Маша" />
         </label>
         <label className="organizer-field">
           Врач или клиника
@@ -70,7 +75,7 @@ export function AppointmentForm({ initial, reminderMembers, onSave, onCancel }: 
         <div className="organizer-field-grid">
           <label className="organizer-field">
             Дата
-            <input name="date" type="date" required defaultValue={initial?.date ?? localDate()} />
+            <input name="date" type="date" required autoFocus={reschedule} defaultValue={initial?.date ?? localDate()} />
           </label>
           <label className="organizer-field">
             Время

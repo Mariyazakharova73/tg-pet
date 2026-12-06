@@ -21,7 +21,6 @@ export function AppointmentsSection({ appointments, onAdd, onEdit, onRemove }: P
     <div className="page-section">
       <SectionIntro
         title="Приёмы"
-        description="Дата, место и сопровождающий для каждого визита."
         action={<Button onClick={onAdd}><CirclePlus size={17} /> Добавить приём</Button>}
       />
       <VisibilityTabs value={tab} onChange={setTab}>

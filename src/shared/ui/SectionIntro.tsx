@@ -1,21 +1,15 @@
 import type { ReactNode } from "react";
 
 type Props = {
-  eyebrow?: string;
   title: string;
-  description: string;
   action: ReactNode;
 };
 
-export function SectionIntro({ eyebrow, title, description, action }: Props) {
+export function SectionIntro({ title, action }: Props) {
   return (
-    <div className="page-intro">
-      <div>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2>{title}</h2>
-        <p>{description}</p>
-      </div>
+    <header className="page-intro">
+      <h1>{title}</h1>
       {action}
-    </div>
+    </header>
   );
 }

@@ -19,6 +19,31 @@
   flex-shrink: 0;
 }
 
+.past-appointments {
+  margin-bottom: 16px;
+}
+
+.past-appointments h4,
+.upcoming-appointments-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.past-appointment {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.past-appointment .appointment-row {
+  border-bottom: 0;
+}
+
+.past-appointment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .appointment-status {
   align-self: flex-start;
   padding: 3px 8px;

@@ -37,26 +37,45 @@ async function telegram(
   });
 }
 
-const instructions = "Напишите «Купить молоко», и я предложу добавить покупку в общий список.";
+type PurchaseDraft =
+  | { status: "pending" | "confirmed" | "cancelled"; titles: string[] }
+  | { status: "family_required" | "expired" };
+
+const instructions = "Напишите «Купить сыр, молоко и хлеб», и я предложу добавить покупки в общий список.";
 const missingFamily = "Сначала откройте «Вместе» и создайте семью или примите приглашение.";
+
+function purchaseTitles(text: string) {
+  const purchase = /^(?:купить|купи)(?:\s*:\s*|\s+)([\s\S]+)$/iu.exec(text.trim())?.[1];
+  if (!purchase) return [];
+  return purchase
+    .split(/(?:(?<!\d),|,(?!\d)|;|\r?\n)[ \t]*(?:и[ \t]+)?|\s+и\s+/iu)
+    .map((title) => title.trim().replace(/\s+/gu, " "))
+    .filter(Boolean);
+}
+
+function purchaseList(titles: string[]) {
+  return titles.length === 1 ? titles[0] : titles.map((title) => `• ${title}`).join("\n");
+}
 
 async function prepare(config: TelegramConfig, message: Record<string, unknown>) {
   const chatId = privateChatId(message, message.from);
   if (chatId === null || typeof message.text !== "string" || !isPositiveInteger(message.message_id)) return;
-  const title = /^(?:купить|купи)(?:\s*:\s*|\s+)(.+)$/iu.exec(message.text.trim().replace(/\s+/gu, " "))?.[1]?.trim();
+  const titles = purchaseTitles(message.text);
   const appButton = { text: "Открыть Вместе", url: `https://t.me/${config.botUsername}?startapp` };
   let text = instructions;
 
-  if (title && title.length > 120) {
+  if (titles.length > 20) {
+    text = "Отправьте до 20 покупок одним сообщением.";
+  } else if (titles.some((title) => title.length > 120)) {
     text = "Сократите название покупки до 120 символов и отправьте его снова.";
-  } else if (title) {
-    const draft = await callDatabase(config, "vmeste_telegram_purchase_draft", {
-      p_telegram_id: chatId, p_message_id: message.message_id, p_action: "prepare", p_title: title,
+  } else if (titles.length > 0) {
+    const draft: PurchaseDraft = await callDatabase(config, "vmeste_telegram_purchase_batch", {
+      p_telegram_id: chatId, p_message_id: message.message_id, p_action: "prepare", p_titles: titles,
     });
     if (draft.status === "family_required") {
       text = missingFamily;
     } else if (draft.status === "pending") {
-      text = `Добавить в общий список покупок?\n\n${draft.title}`;
+      text = `Добавить в общий список покупок?\n\n${purchaseList(draft.titles)}`;
       const callbackData = `purchase:${message.message_id}`;
       const response = await telegram(config, "sendMessage", {
         chat_id: chatId, text, reply_markup: { inline_keyboard: [[
@@ -81,11 +100,15 @@ async function resolve(config: TelegramConfig, callback: Record<string, unknown>
   const data = typeof callback.data === "string" && /^purchase:(\d{1,15}):(confirm|cancel)$/.exec(callback.data);
   if (chatId === null || !isPositiveInteger(message?.message_id) || typeof callback.id !== "string" || !data) return;
 
-  const draft = await callDatabase(config, "vmeste_telegram_purchase_draft", {
+  const draft: PurchaseDraft = await callDatabase(config, "vmeste_telegram_purchase_batch", {
     p_telegram_id: chatId, p_message_id: Number(data[1]), p_action: data[2],
   });
-  let text = "Черновик истёк. Отправьте покупку ещё раз.";
-  if (draft.status === "confirmed") text = `Покупка добавлена: ${draft.title}`;
+  let text = "Черновик истёк. Отправьте покупки ещё раз.";
+  if (draft.status === "confirmed") {
+    text = draft.titles.length === 1
+      ? `Покупка добавлена: ${draft.titles[0]}`
+      : `Покупки добавлены:\n\n${purchaseList(draft.titles)}`;
+  }
   if (draft.status === "cancelled") text = "Добавление отменено.";
   if (draft.status === "family_required") text = missingFamily;
 
@@ -93,7 +116,7 @@ async function resolve(config: TelegramConfig, callback: Record<string, unknown>
   await Promise.allSettled([
     telegram(config, "answerCallbackQuery", {
       callback_query_id: callback.id,
-      text: text.slice(0, 200),
+      text: draft.status === "confirmed" && draft.titles.length > 1 ? `Добавлено позиций: ${draft.titles.length}` : text,
     }),
     telegram(config, "editMessageText", {
       chat_id: chatId, message_id: message.message_id, text, reply_markup: { inline_keyboard: [] },

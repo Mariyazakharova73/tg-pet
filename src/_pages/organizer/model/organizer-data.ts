@@ -89,21 +89,27 @@ export function compareAppointments(a: Appointment, b: Appointment) {
   return a.date.localeCompare(b.date) || a.time.localeCompare(b.time);
 }
 
-export function getOverview(data: OrganizerData) {
-  const today = localDate();
-  const now = new Date();
+export function getOverview(data: OrganizerData, now = new Date()) {
+  const today = localDate(0, now);
   const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   const dueTasks = data.tasks.filter((task) => !task.done && task.date <= today)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const upcomingAppointments = data.appointments.filter(
-    (appointment) => appointment.status === "planned" && (
-      appointment.date > today || (appointment.date === today && appointment.time >= time)
-    ),
-  ).sort(compareAppointments);
+  const upcomingAppointments: Appointment[] = [];
+  const pastAppointments: Appointment[] = [];
+  for (const appointment of data.appointments) {
+    if (appointment.status !== "planned") continue;
+    const hasPassed = appointment.date < today || (appointment.date === today && appointment.time < time);
+    (hasPassed ? pastAppointments : upcomingAppointments).push(appointment);
+  }
+  upcomingAppointments.sort(compareAppointments);
+  pastAppointments.sort((a, b) => compareAppointments(b, a));
 
   return {
+    today,
     dueTasks,
     upcomingAppointments,
-    todayCount: dueTasks.length + upcomingAppointments.filter((appointment) => appointment.date === today).length,
+    pastAppointments,
+    todayCount: dueTasks.length + pastAppointments.length
+      + upcomingAppointments.filter((appointment) => appointment.date === today).length,
   };
 }

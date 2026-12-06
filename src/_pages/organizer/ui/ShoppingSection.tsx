@@ -15,9 +15,7 @@ export function ShoppingSection({ items, onToggle, onAdd, onEdit, onRemove }: Pr
   return (
     <div className="page-section">
       <SectionIntro
-        eyebrow="Общий список семьи"
-        title="Что купить"
-        description="Отметьте купленное, чтобы видеть, что осталось."
+        title="Покупки"
         action={<Button onClick={onAdd}><CirclePlus size={17} /> Добавить</Button>}
       />
       <div className="full-panel">

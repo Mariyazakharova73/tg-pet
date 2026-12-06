@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { AppointmentForm } from "@/features/create-appointment";
 import { QuickAddDialog } from "@/features/quick-add";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
@@ -15,13 +15,9 @@ import { ShoppingSection } from "./ShoppingSection";
 import { TasksSection } from "./TasksSection";
 import { TodaySection } from "./TodaySection";
 
-const headings: Record<Exclude<OrganizerTab, "today">, string> = {
-  shopping: "Покупки",
-  tasks: "Дела семьи",
-  appointments: "Приёмы",
-};
-
-type Selection = { kind: "shopping" | "task" | "appointment"; id?: number };
+type Selection =
+  | { kind: "shopping" | "task"; id?: number }
+  | { kind: "appointment"; id?: number; reschedule?: boolean };
 type Removal = { list: RecordList; id: number; title: string };
 
 type Props = {
@@ -36,11 +32,22 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
   const [composer, setComposer] = useState<Selection | null>(null);
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const updateTime = () => setNow(new Date());
+    const interval = window.setInterval(updateTime, 15_000);
+    document.addEventListener("visibilitychange", updateTime);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", updateTime);
+    };
+  }, []);
 
   if (!organizer.data) return <main className="app-loading">Загружаем списки…</main>;
 
   const { items, tasks, appointments, family } = organizer.data;
-  const { dueTasks, upcomingAppointments, todayCount } = getOverview(organizer.data);
+  const { today, dueTasks, upcomingAppointments, pastAppointments, todayCount } = getOverview(organizer.data, now);
   const openItems = items.filter((item) => !item.done);
   const selectedItem = items.find((item) => item.id === composer?.id);
   const selectedTask = tasks.find((task) => task.id === composer?.id);
@@ -65,7 +72,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
         onSettings={() => setSettingsOpen(true)}
       />
       <section className="content">
-        <OrganizerHeader heading={active === "today" ? `Привет, ${family.yourName}` : headings[active]} name={family.yourName} />
+        {active === "today" && <OrganizerHeader heading={`Привет, ${family.yourName}`} name={family.yourName} />}
         {organizer.cannotSave && (
           <p className="storage-warning" role="status">Браузер заблокировал сохранение. Пока страница открыта, изменения доступны здесь.</p>
         )}
@@ -75,10 +82,12 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
             items={openItems}
             tasks={dueTasks}
             appointments={upcomingAppointments}
+            pastAppointments={pastAppointments}
             openCount={openItems.length}
-            todayCount={todayCount}
             onAdd={(kind) => setComposer({ kind })}
             onAddAppointment={() => setComposer({ kind: "appointment" })}
+            onCompleteAppointment={(appointment) => organizer.saveAppointment({ ...appointment, status: "completed" }, appointment.id)}
+            onRescheduleAppointment={(id) => setComposer({ kind: "appointment", id, reschedule: true })}
             onToggleItem={toggleItem}
             onToggleTask={toggleTask}
             onSelect={setActive}
@@ -96,6 +105,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
         {active === "tasks" && (
           <TasksSection
             tasks={tasks}
+            today={today}
             onToggle={toggleTask}
             onAdd={() => setComposer({ kind: "task" })}
             onEdit={(task) => setComposer({ kind: "task", id: task.id })}
@@ -137,6 +147,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
       {composer?.kind === "appointment" && (composer.id === undefined || selectedAppointment) && (
         <AppointmentForm
           initial={selectedAppointment}
+          reschedule={composer.reschedule}
           reminderMembers={cloudSettings?.reminderMembers}
           onCancel={closeComposer}
           onSave={async (details) => {
