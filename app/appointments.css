@@ -1,0 +1,26 @@
+.appointment-card .appointment-title-row,
+.appointment-card .appointment-footer {
+  flex-wrap: wrap;
+}
+
+.appointment-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.appointment-status {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: #355d51;
+  background: #e9f4ef;
+}
+
+.appointment-status.cancelled {
+  color: #7b4540;
+  background: #f9ebe8;
+}
+
+.appointment-status.completed {
+  color: #4f625b;
+  background: #edf1ee;
+}

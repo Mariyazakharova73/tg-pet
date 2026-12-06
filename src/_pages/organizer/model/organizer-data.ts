@@ -1,0 +1,109 @@
+import { appointmentStatuses, type Appointment } from "@/entities/appointment";
+import type { ShoppingItem } from "@/entities/shopping-item";
+import type { Task } from "@/entities/task";
+import { isLocalDate, localDate } from "@/shared/lib/local-date";
+import { isRecordVisibility, type RecordVisibility } from "@/shared/model/record-visibility";
+import { demoFamily, isLocalFamily, type LocalFamily } from "./family";
+
+export type OrganizerData = {
+  family: LocalFamily;
+  items: ShoppingItem[];
+  tasks: Task[];
+  appointments: Appointment[];
+};
+
+export type RecordList = "items" | "tasks" | "appointments";
+
+type StoredRecord<T> = Omit<T, "visibility"> & { visibility?: RecordVisibility };
+
+function withVisibility<T extends { visibility?: RecordVisibility }>(record: T) {
+  return { ...record, visibility: record.visibility ?? "family" };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isItem(value: unknown): value is ShoppingItem {
+  return isRecord(value) && Number.isSafeInteger(value.id)
+    && typeof value.title === "string" && typeof value.meta === "string" && typeof value.done === "boolean";
+}
+
+function isTask(value: unknown): value is StoredRecord<Task> {
+  return isRecord(value) && Number.isSafeInteger(value.id)
+    && typeof value.title === "string" && typeof value.owner === "string" && isLocalDate(value.date)
+    && typeof value.done === "boolean" && (value.visibility === undefined || isRecordVisibility(value.visibility))
+    && (value.tone === "mint" || value.tone === "peach" || value.tone === "lavender");
+}
+
+function isAppointment(value: unknown): value is StoredRecord<Appointment> {
+  return isRecord(value) && Number.isSafeInteger(value.id)
+    && typeof value.person === "string" && typeof value.title === "string" && isLocalDate(value.date)
+    && typeof value.time === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value.time)
+    && typeof value.place === "string" && typeof value.companion === "string"
+    && typeof value.status === "string" && Object.hasOwn(appointmentStatuses, value.status)
+    && (value.visibility === undefined || isRecordVisibility(value.visibility))
+    && (value.color === "coral" || value.color === "blue");
+}
+
+export function parseOrganizerData(snapshot: string): OrganizerData | undefined {
+  if (!snapshot) return;
+
+  try {
+    const data: unknown = JSON.parse(snapshot);
+    if (isRecord(data) && data.version === 1) {
+      return readOrganizerData({ ...data, family: isLocalFamily(data.family) ? data.family : demoFamily });
+    }
+  } catch {
+    return;
+  }
+}
+
+export function readOrganizerData(data: unknown): OrganizerData | undefined {
+  if (!isRecord(data) || !isLocalFamily(data.family)
+    || !Array.isArray(data.items) || !data.items.every(isItem)
+    || !Array.isArray(data.tasks) || !data.tasks.every(isTask)
+    || !Array.isArray(data.appointments) || !data.appointments.every(isAppointment)) return;
+
+  return {
+    family: data.family,
+    items: data.items,
+    tasks: data.tasks.map(withVisibility),
+    appointments: data.appointments.map(withVisibility),
+  };
+}
+
+export function saveRecord<T extends { id: number }>(
+  records: T[],
+  id: number | undefined,
+  save: (previous: T | undefined, id: number) => T,
+) {
+  if (id !== undefined) {
+    return records.map((record) => record.id === id ? save(record, id) : record);
+  }
+  const nextId = records.reduce((next, record) => Math.max(next, record.id + 1), Date.now());
+  return [save(undefined, nextId), ...records];
+}
+
+export function compareAppointments(a: Appointment, b: Appointment) {
+  return a.date.localeCompare(b.date) || a.time.localeCompare(b.time);
+}
+
+export function getOverview(data: OrganizerData) {
+  const today = localDate();
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const dueTasks = data.tasks.filter((task) => !task.done && task.date <= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const upcomingAppointments = data.appointments.filter(
+    (appointment) => appointment.status === "planned" && (
+      appointment.date > today || (appointment.date === today && appointment.time >= time)
+    ),
+  ).sort(compareAppointments);
+
+  return {
+    dueTasks,
+    upcomingAppointments,
+    todayCount: dueTasks.length + upcomingAppointments.filter((appointment) => appointment.date === today).length,
+  };
+}
