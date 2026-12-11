@@ -52,8 +52,9 @@ export function AppointmentsPreview({ appointments, pastAppointments, onOpen, on
           {completing.error && <p className="form-error" role="alert">{completing.error}</p>}
         </div>
       )}
-      {pastAppointments.length > 0 && <h4 className="upcoming-appointments-title">Ближайшие</h4>}
-      {appointments.length === 0 && <p className="empty-message">Предстоящих приёмов нет.</p>}
+      {pastAppointments.length > 0 && appointments.length > 0 && (
+        <h4 className="upcoming-appointments-title">Ближайшие</h4>
+      )}
       {appointments.map((appointment) => <AppointmentRow key={appointment.id} appointment={appointment} />)}
     </section>
   );

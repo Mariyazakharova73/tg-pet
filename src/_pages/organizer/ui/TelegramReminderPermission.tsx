@@ -17,13 +17,13 @@ export function TelegramReminderPermission({ botUsername }: { botUsername: strin
       return;
     }
     app.requestWriteAccess((allowed) => {
-      setMessage(allowed ? "Telegram разрешил боту отправлять напоминания." : "Telegram не получил разрешение на сообщения.");
+      setMessage(allowed ? "Telegram разрешил боту отправлять уведомления." : "Telegram не получил разрешение на сообщения.");
     });
   }
 
   return (
-    <section className="invite-panel" aria-label="Напоминания о приёмах">
-      <Button variant="secondary" onClick={enable}>Разрешить напоминания в Telegram</Button>
+    <section className="invite-panel" aria-label="Уведомления о делах и приёмах">
+      <Button variant="secondary" onClick={enable}>Разрешить уведомления в Telegram</Button>
       <p className="field-hint" role="status">{message}</p>
       <a href={`https://t.me/${botUsername}`}>Открыть чат с ботом</a>
     </section>

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { invitationCodePattern, type OrganizerCommand } from "@/_pages/organizer/model/organizer-command";
+import { isTaskPriority } from "@/entities/task";
 import { isLocalDate } from "@/shared/lib/local-date";
 import { isRecordVisibility } from "@/shared/model/record-visibility";
 
@@ -22,6 +23,7 @@ export function readCommand(input: Record<string, unknown>): OrganizerCommand | 
   const { action, id, list } = input;
   const details = object(input.details);
   if (action === "createInvite") return { action };
+  if (action === "remindTask" && recordId(id) && id <= 2_147_483_647) return { action, id };
   if ((action === "toggleItem" || action === "toggleTask") && recordId(id)) return { action, id };
   if (action === "remove" && recordId(id) && (list === "items" || list === "tasks" || list === "appointments")) {
     return { action, id, list };
@@ -59,7 +61,8 @@ export function readCommand(input: Record<string, unknown>): OrganizerCommand | 
   if (!isRecordVisibility(visibility) || !isLocalDate(date)) return null;
   if (action === "saveTask") {
     const owner = text(details.owner, 50);
-    return owner ? { action, id, details: { title, owner, date, visibility } } : null;
+    const { priority = "normal" } = details;
+    return owner && isTaskPriority(priority) ? { action, id, details: { title, owner, date, visibility, priority } } : null;
   }
 
   if (action === "saveAppointment") {

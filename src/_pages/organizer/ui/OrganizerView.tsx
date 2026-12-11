@@ -24,9 +24,10 @@ type Props = {
   organizer: OrganizerController;
   cloudSettings?: ComponentProps<typeof FamilySettingsDialog>["cloud"];
   syncError?: string;
+  taskNotice?: string;
 };
 
-export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
+export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice }: Props) {
   const toggle = useAsyncAction();
   const [active, setActive] = useState<OrganizerTab>("today");
   const [composer, setComposer] = useState<Selection | null>(null);
@@ -77,15 +78,13 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
           <p className="storage-warning" role="status">Браузер заблокировал сохранение. Пока страница открыта, изменения доступны здесь.</p>
         )}
         {(syncError || toggle.error) && <p className="storage-warning" role="status">{syncError || toggle.error}</p>}
+        {taskNotice && <p className="task-notice" role="status">{taskNotice}</p>}
         {active === "today" && (
           <TodaySection
             items={openItems}
             tasks={dueTasks}
             appointments={upcomingAppointments}
             pastAppointments={pastAppointments}
-            openCount={openItems.length}
-            onAdd={(kind) => setComposer({ kind })}
-            onAddAppointment={() => setComposer({ kind: "appointment" })}
             onCompleteAppointment={(appointment) => organizer.saveAppointment({ ...appointment, status: "completed" }, appointment.id)}
             onRescheduleAppointment={(id) => setComposer({ kind: "appointment", id, reschedule: true })}
             onToggleItem={toggleItem}
@@ -110,6 +109,8 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
             onAdd={() => setComposer({ kind: "task" })}
             onEdit={(task) => setComposer({ kind: "task", id: task.id })}
             onRemove={(task) => setRemoval({ list: "tasks", id: task.id, title: task.title })}
+            onRemind={organizer.remindTask}
+            telegramMembers={cloudSettings?.reminderMembers}
           />
         )}
         {active === "appointments" && (

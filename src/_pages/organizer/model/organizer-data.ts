@@ -15,6 +15,7 @@ export type OrganizerData = {
 export type RecordList = "items" | "tasks" | "appointments";
 
 type StoredRecord<T> = Omit<T, "visibility"> & { visibility?: RecordVisibility };
+type StoredTask = StoredRecord<Omit<Task, "priority">> & { priority?: unknown };
 
 function withVisibility<T extends { visibility?: RecordVisibility }>(record: T) {
   return { ...record, visibility: record.visibility ?? "family" };
@@ -29,7 +30,7 @@ function isItem(value: unknown): value is ShoppingItem {
     && typeof value.title === "string" && typeof value.meta === "string" && typeof value.done === "boolean";
 }
 
-function isTask(value: unknown): value is StoredRecord<Task> {
+function isTask(value: unknown): value is StoredTask {
   return isRecord(value) && Number.isSafeInteger(value.id)
     && typeof value.title === "string" && typeof value.owner === "string" && isLocalDate(value.date)
     && typeof value.done === "boolean" && (value.visibility === undefined || isRecordVisibility(value.visibility))
@@ -68,7 +69,7 @@ export function readOrganizerData(data: unknown): OrganizerData | undefined {
   return {
     family: data.family,
     items: data.items,
-    tasks: data.tasks.map(withVisibility),
+    tasks: data.tasks.map((task) => ({ ...withVisibility(task), priority: task.priority === "urgent" ? "urgent" : "normal" })),
     appointments: data.appointments.map(withVisibility),
   };
 }
@@ -93,7 +94,10 @@ export function getOverview(data: OrganizerData, now = new Date()) {
   const today = localDate(0, now);
   const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   const dueTasks = data.tasks.filter((task) => !task.done && task.date <= today)
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort((a, b) => {
+      if (a.priority !== b.priority) return a.priority === "urgent" ? -1 : 1;
+      return a.date.localeCompare(b.date);
+    });
   const upcomingAppointments: Appointment[] = [];
   const pastAppointments: Appointment[] = [];
   for (const appointment of data.appointments) {

@@ -11,6 +11,7 @@ export type OrganizerController = {
   cannotSave: boolean;
   saveItem: (details: ShoppingDetails, id?: number) => Result;
   saveTask: (details: TaskDetails, id?: number) => Result;
+  remindTask?: (id: number) => Promise<void>;
   saveAppointment: (details: AppointmentDetails, id?: number) => Result;
   saveFamily: (family: LocalFamily) => Result;
   toggleItem: (id: number) => Result;

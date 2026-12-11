@@ -10,8 +10,6 @@ import { useAsyncAction } from "@/shared/lib/useAsyncAction";
 import type { RecordVisibility } from "@/shared/model/record-visibility";
 import { Button, ModalDialog, VisibilityField } from "@/shared/ui";
 
-export type QuickAddKind = "shopping" | "task";
-
 type Props = {
   onClose: () => void;
 } & (
@@ -55,11 +53,12 @@ export function QuickAddDialog(props: Props) {
 
     const owner = visibility === "personal" ? "Вы" : assignee;
     const date = formText(data, "date");
+    const priority = formText(data, "priority") === "urgent" ? "urgent" : "normal";
     if (!(owner === props.initial?.owner || props.assignees.includes(owner)) || !isLocalDate(date)) {
       setError("Выберите ответственного и укажите срок.");
       return;
     }
-    void saving.run(() => props.onSave({ title, owner, date, visibility }));
+    void saving.run(() => props.onSave({ title, owner, date, visibility, priority }));
   }
 
   return (
@@ -98,10 +97,19 @@ export function QuickAddDialog(props: Props) {
                 {props.assignees.map((owner) => <option key={owner} value={owner}>{owner}</option>)}
               </select>
             </label>
-            <label className="organizer-field">
-              Срок
-              <input name="date" type="date" required defaultValue={props.initial?.date ?? localDate()} />
-            </label>
+            <div className="organizer-field-grid">
+              <label className="organizer-field">
+                Срок
+                <input name="date" type="date" required defaultValue={props.initial?.date ?? localDate()} />
+              </label>
+              <label className="organizer-field">
+                Приоритет
+                <select name="priority" defaultValue={props.initial?.priority ?? "normal"}>
+                  <option value="normal">Обычное</option>
+                  <option value="urgent">Срочное</option>
+                </select>
+              </label>
+            </div>
           </>
         )}
         {(error || saving.error) && <p className="form-error" role="alert">{error || saving.error}</p>}

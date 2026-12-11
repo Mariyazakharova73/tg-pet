@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { telegram } from "@/_app/telegram/server/bot-api";
 import { getTelegramConfig } from "@/_app/telegram/server/config";
 import { callDatabase } from "@/_app/telegram/server/database";
 
@@ -26,15 +27,10 @@ export async function POST(request: Request) {
 
   const sent = await Promise.all(reminders.map(async (reminder) => {
     try {
-      const response = await fetch(`https://api.telegram.org/bot${config.botToken}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: reminder.chat_id,
-          text: `«Вместе» напоминает: сегодня приём в ${reminder.appointment_time}. Вы указаны как сопровождающий.`,
-        }),
-        signal: AbortSignal.timeout(8_000),
-      });
+      const response = await telegram(config, "sendMessage", {
+        chat_id: reminder.chat_id,
+        text: `«Вместе» напоминает: сегодня приём в ${reminder.appointment_time}. Вы указаны как сопровождающий.`,
+      }, 8_000);
       return response.ok;
     } catch {
       return false;

@@ -5,6 +5,7 @@ import { formText } from "@/shared/lib/form-text";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
 import { Button, ModalDialog } from "@/shared/ui";
 import type { LocalFamily } from "../model/family";
+import { ThemeSettings } from "./ThemeSettings";
 
 type Props = {
   family: LocalFamily;
@@ -45,6 +46,7 @@ export function FamilySettingsDialog({ family, cloud, onSave, onClose }: Props) 
 
   return (
     <ModalDialog title="Настройки семьи" onClose={() => saving.close(onClose)}>
+      <ThemeSettings />
       <form onSubmit={submit}>
         <label className="organizer-field">
           Название семьи

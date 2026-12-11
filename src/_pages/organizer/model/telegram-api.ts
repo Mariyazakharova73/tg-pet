@@ -9,6 +9,7 @@ export type TelegramSnapshot = {
   reminderMembers?: { id: string; name: string }[];
   startInvite: string | null;
   invite: string | null;
+  taskNotice?: string;
 };
 
 export class TelegramRequestError extends Error {
@@ -48,5 +49,6 @@ export async function requestTelegram(command?: OrganizerCommand | { action: "si
     reminderMembers: result.reminderMembers,
     startInvite: readInvite(result.startInvite),
     invite: readInvite(result.invite),
+    taskNotice: typeof result.taskNotice === "string" ? result.taskNotice : undefined,
   };
 }

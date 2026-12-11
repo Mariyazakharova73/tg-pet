@@ -15,9 +15,9 @@ export function createDemoData() {
   const today = localDate();
   const tomorrow = localDate(1);
   const tasks: Task[] = [
-    { id: 1, title: "Оплатить детский сад", owner: "Вы", date: today, tone: "mint", done: false, visibility: "family" },
-    { id: 2, title: "Забрать заказ из пункта выдачи", owner: "Алексей", date: today, tone: "peach", done: false, visibility: "family" },
-    { id: 3, title: "Позвонить в страховую", owner: "Вы", date: tomorrow, tone: "lavender", done: false, visibility: "personal" },
+    { id: 1, title: "Оплатить детский сад", owner: "Вы", date: today, tone: "mint", done: false, visibility: "family", priority: "normal" },
+    { id: 2, title: "Забрать заказ из пункта выдачи", owner: "Алексей", date: today, tone: "peach", done: false, visibility: "family", priority: "normal" },
+    { id: 3, title: "Позвонить в страховую", owner: "Вы", date: tomorrow, tone: "lavender", done: false, visibility: "personal", priority: "normal" },
   ];
   const appointments: Appointment[] = [
     {

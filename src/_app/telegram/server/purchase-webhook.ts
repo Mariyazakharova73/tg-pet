@@ -1,6 +1,7 @@
 import "server-only";
 
 import { timingSafeEqual } from "node:crypto";
+import { openAppButton, telegram } from "./bot-api";
 import { object } from "./commands";
 import { getTelegramConfig, type TelegramConfig } from "./config";
 import { callDatabase } from "./database";
@@ -22,19 +23,6 @@ function authenticated(request: Request) {
   const provided = Buffer.from(request.headers.get("x-telegram-bot-api-secret-token") ?? "");
   const expected = Buffer.from(secret);
   return provided.length === expected.length && timingSafeEqual(provided, expected);
-}
-
-async function telegram(
-  config: TelegramConfig,
-  method: "sendMessage" | "editMessageText" | "answerCallbackQuery",
-  params: Record<string, unknown>,
-) {
-  return fetch(`https://api.telegram.org/bot${config.botToken}/${method}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
-    signal: AbortSignal.timeout(5_000),
-  });
 }
 
 type PurchaseDraft =
@@ -61,7 +49,6 @@ async function prepare(config: TelegramConfig, message: Record<string, unknown>)
   const chatId = privateChatId(message, message.from);
   if (chatId === null || typeof message.text !== "string" || !isPositiveInteger(message.message_id)) return;
   const titles = purchaseTitles(message.text);
-  const appButton = { text: "Открыть Вместе", url: `https://t.me/${config.botUsername}?startapp` };
   let text = instructions;
 
   if (titles.length > 20) {
@@ -90,7 +77,9 @@ async function prepare(config: TelegramConfig, message: Record<string, unknown>)
     }
   }
 
-  const response = await telegram(config, "sendMessage", { chat_id: chatId, text, reply_markup: { inline_keyboard: [[appButton]] } });
+  const response = await telegram(config, "sendMessage", {
+    chat_id: chatId, text, reply_markup: { inline_keyboard: [[openAppButton(config)]] },
+  });
   if (!response.ok) throw new Error("Telegram did not accept the instructions");
 }
 

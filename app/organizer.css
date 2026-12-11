@@ -44,6 +44,52 @@
   gap: 10px;
 }
 
+.theme-settings {
+  margin: 0 0 18px;
+  padding: 0 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.theme-settings legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.theme-option {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.theme-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.modal .theme-option input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
 .task-groups {
   display: grid;
   gap: 16px;
@@ -76,6 +122,17 @@
   line-height: 1.35;
 }
 
+.task-priority {
+  display: inline-block;
+  margin-inline-end: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #fae7df;
+  color: #8c3427;
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .editable-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -106,6 +163,18 @@
 
 .record-actions button:hover {
   background: #edf4ef;
+}
+
+.record-actions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.task-notice {
+  padding: 12px;
+  border-radius: 8px;
+  background: #edf4ef;
+  color: #355447;
 }
 
 .record-actions button:last-child:hover,

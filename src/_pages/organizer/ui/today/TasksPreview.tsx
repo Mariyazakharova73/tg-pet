@@ -16,7 +16,6 @@ export function TasksPreview({ tasks, onOpen, onToggle }: Props) {
           Все дела <ChevronRight size={15} />
         </button>
       </div>
-      {tasks.length === 0 && <p className="empty-message">Дел к выполнению нет.</p>}
       {tasks.slice(0, 2).map((task) => <TaskRow key={task.id} task={task} onToggle={() => onToggle(task.id)} />)}
     </section>
   );

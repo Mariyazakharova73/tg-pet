@@ -7,6 +7,7 @@ import type { RecordList } from "./organizer-data";
 export type OrganizerCommand =
   | { action: "saveItem"; id?: number; details: ShoppingDetails }
   | { action: "saveTask"; id?: number; details: TaskDetails }
+  | { action: "remindTask"; id: number }
   | { action: "saveAppointment"; id?: number; details: AppointmentDetails }
   | { action: "toggleItem" | "toggleTask"; id: number }
   | { action: "remove"; list: RecordList; id: number }

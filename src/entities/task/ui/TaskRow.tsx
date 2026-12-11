@@ -15,6 +15,7 @@ export function TaskRow({ task, onToggle }: Props) {
       title={task.title}
       details={
         <>
+          {task.priority === "urgent" && <span className="task-priority">Срочное</span>}
           <VisibilityLabel visibility={task.visibility} /> {task.owner} <i>•</i>{" "}
           {overdue && <span className="overdue-label">Просрочено · </span>}
           <time className="task-date" dateTime={task.date}>{formatLocalDate(task.date)}</time>
