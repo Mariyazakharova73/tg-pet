@@ -51,6 +51,16 @@
   font-weight: 700;
 }
 
+.sidebar-secondary {
+  display: grid;
+  gap: 4px;
+}
+
+.sidebar-secondary [aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .modal.organizer-dialog {
   position: fixed;
   inset: 0;
@@ -63,7 +73,7 @@
 }
 
 .organizer-dialog::backdrop {
-  background: var(--backdrop, #070d0aba);
+  background: var(--backdrop, #070e1cba);
 }
 
 .organizer-field {
@@ -376,6 +386,12 @@
 
   .sidebar-bottom .mini-people {
     display: none;
+  }
+
+  .sidebar-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
   }
 }
 

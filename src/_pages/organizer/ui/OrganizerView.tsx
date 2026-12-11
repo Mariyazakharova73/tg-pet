@@ -11,12 +11,14 @@ import { AppointmentsSection } from "./AppointmentsSection";
 import { FamilySettingsDialog } from "./FamilySettingsDialog";
 import { OrganizerHeader } from "./OrganizerHeader";
 import { RemoveRecordDialog } from "./RemoveRecordDialog";
+import { SeriesDialog } from "./SeriesDialog";
+import { SeriesSection } from "./SeriesSection";
 import { ShoppingSection } from "./ShoppingSection";
 import { TasksSection } from "./TasksSection";
 import { TodaySection } from "./TodaySection";
 
 type Selection =
-  | { kind: "shopping" | "task"; id?: number }
+  | { kind: "shopping" | "task" | "series"; id?: number }
   | { kind: "appointment"; id?: number; reschedule?: boolean };
 type Removal = { list: RecordList; id: number; title: string };
 
@@ -47,12 +49,13 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
 
   if (!organizer.data) return <main className="app-loading">Загружаем списки…</main>;
 
-  const { items, tasks, appointments, family } = organizer.data;
+  const { items, tasks, appointments, series, family } = organizer.data;
   const { today, dueTasks, upcomingAppointments, pastAppointments, todayCount } = getOverview(organizer.data, now);
   const openItems = items.filter((item) => !item.done);
   const selectedItem = items.find((item) => item.id === composer?.id);
   const selectedTask = tasks.find((task) => task.id === composer?.id);
   const selectedAppointment = appointments.find((appointment) => appointment.id === composer?.id);
+  const selectedSeries = series.find((entry) => entry.id === composer?.id);
   const closeComposer = () => setComposer(null);
   const toggleItem = (id: number) => void toggle.run(() => organizer.toggleItem(id));
   const toggleTask = (id: number) => void toggle.run(() => organizer.toggleTask(id));
@@ -121,7 +124,26 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
             onRemove={(appointment) => setRemoval({ list: "appointments", id: appointment.id, title: appointment.title })}
           />
         )}
+        {active === "series" && (
+          <SeriesSection
+            series={series}
+            onSetWatched={(id, watched) => void toggle.run(() => organizer.setSeriesWatched(id, watched))}
+            onAdd={() => setComposer({ kind: "series" })}
+            onEdit={(entry) => setComposer({ kind: "series", id: entry.id })}
+            onRemove={(entry) => setRemoval({ list: "series", id: entry.id, title: entry.title })}
+          />
+        )}
       </section>
+      {composer?.kind === "series" && (composer.id === undefined || selectedSeries) && (
+        <SeriesDialog
+          initialTitle={selectedSeries?.title}
+          onClose={closeComposer}
+          onSave={async (title) => {
+            await organizer.saveSeries(title, composer.id);
+            closeComposer();
+          }}
+        />
+      )}
       {composer?.kind === "shopping" && (composer.id === undefined || selectedItem) && (
         <QuickAddDialog
           kind="shopping"

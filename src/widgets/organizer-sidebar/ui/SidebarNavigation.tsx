@@ -7,11 +7,12 @@ const tabs = [
   { id: "appointments", label: "Приёмы", icon: Stethoscope },
 ] as const;
 
-export type OrganizerTab = (typeof tabs)[number]["id"];
+type MainTab = (typeof tabs)[number]["id"];
+export type OrganizerTab = MainTab | "series";
 
 export type SidebarNavigationProps = {
   active: OrganizerTab;
-  counts: Record<OrganizerTab, number>;
+  counts: Record<MainTab, number>;
   onSelect: (tab: OrganizerTab) => void;
 };
 

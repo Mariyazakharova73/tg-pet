@@ -1,20 +1,20 @@
 :root {
   color-scheme: dark;
-  --paper: #101714;
-  --card: #19231f;
-  --sidebar: #141d19;
-  --field: #121b17;
-  --ink: #edf5ef;
-  --muted: #a9bbb0;
-  --line: #2e4036;
-  --field-line: #5b7365;
-  --neutral: #24342c;
-  --accent: #9de0bd;
-  --accent-soft: #253e32;
-  --accent-strong: #304e3e;
-  --primary: #9de0bd;
-  --on-primary: #132a20;
-  --focus: #a8eac8;
+  --paper: #101725;
+  --card: #192437;
+  --sidebar: #141d2e;
+  --field: #111b2b;
+  --ink: #f0f5ff;
+  --muted: #aabbd3;
+  --line: #30425c;
+  --field-line: #5b7292;
+  --neutral: #22324b;
+  --accent: #a1d5ff;
+  --accent-soft: #213958;
+  --accent-strong: #2b4a70;
+  --primary: #a1d5ff;
+  --on-primary: #142a44;
+  --focus: #b6e2ff;
   --danger: #ffc0ae;
   --danger-soft: #442b27;
   --danger-button: #a9493b;
@@ -24,28 +24,28 @@
   --blue-soft: #26394d;
   --violet: #d7cdf8;
   --violet-soft: #352e46;
-  --backdrop: #070d0aba;
+  --backdrop: #070e1cba;
   --shadow: 0 12px 32px #00000024;
-  --hero: radial-gradient(ellipse at top right, #294738 0%, transparent 65%), var(--card);
+  --hero: radial-gradient(ellipse at top right, #253f67 0%, transparent 65%), var(--card);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --paper: #f5f8f4;
+  --paper: #f3f7fc;
   --card: #ffffff;
-  --sidebar: #fcfdfa;
+  --sidebar: #f9fbff;
   --field: #ffffff;
-  --ink: #24332b;
-  --muted: #53675b;
-  --line: #dce7de;
-  --field-line: #82988a;
-  --neutral: #edf2ee;
-  --accent: #21634b;
-  --accent-soft: #e7f3eb;
-  --accent-strong: #d6ebde;
-  --primary: #28664e;
+  --ink: #1c2d44;
+  --muted: #4a607d;
+  --line: #dce6f3;
+  --field-line: #8196b1;
+  --neutral: #eaf0f8;
+  --accent: #20588b;
+  --accent-soft: #e4f0ff;
+  --accent-strong: #d3e7fd;
+  --primary: #245c93;
   --on-primary: #ffffff;
-  --focus: #2d7659;
+  --focus: #2868a8;
   --danger: #93382e;
   --danger-soft: #f8e9e3;
   --danger-button: #93382e;
@@ -55,9 +55,9 @@
   --blue-soft: #e6eff9;
   --violet: #574581;
   --violet-soft: #eeeafa;
-  --backdrop: #17302566;
-  --shadow: 0 12px 32px #29423612;
-  --hero: radial-gradient(ellipse at top right, #e1f3e7 0%, transparent 68%), var(--card);
+  --backdrop: #1c304c66;
+  --shadow: 0 12px 32px #23406314;
+  --hero: radial-gradient(ellipse at top right, #deedff 0%, transparent 68%), var(--card);
 }
 
 a {

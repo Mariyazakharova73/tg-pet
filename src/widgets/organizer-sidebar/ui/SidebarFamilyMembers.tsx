@@ -1,8 +1,13 @@
 import { UserRound } from "lucide-react";
+import type { ReactNode } from "react";
 
 const colors = ["coral", "blue", "yellow"] as const;
 
-export function SidebarFamilyMembers({ names, onSettings }: { names: string[]; onSettings: () => void }) {
+export function SidebarFamilyMembers({ names, onSettings, children }: {
+  names: string[];
+  onSettings: () => void;
+  children?: ReactNode;
+}) {
   return (
     <div className="sidebar-bottom">
       <div className="mini-people">
@@ -13,9 +18,12 @@ export function SidebarFamilyMembers({ names, onSettings }: { names: string[]; o
         ))}
         {names.length > 5 && <div className="mini-avatar add">+{names.length - 5}</div>}
       </div>
-      <button type="button" className="profile-link" onClick={onSettings}>
-        <UserRound size={17} /> Настройки семьи
-      </button>
+      <div className="sidebar-secondary">
+        {children}
+        <button type="button" className="profile-link" onClick={onSettings}>
+          <UserRound size={17} /> Настройки семьи
+        </button>
+      </div>
     </div>
   );
 }

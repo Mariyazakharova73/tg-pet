@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, Tv } from "lucide-react";
 import { SidebarFamilyMembers } from "./SidebarFamilyMembers";
 import { SidebarNavigation, type SidebarNavigationProps } from "./SidebarNavigation";
 
@@ -23,7 +23,16 @@ export function OrganizerSidebar({ active, counts, onSelect, familyName, memberN
         <div className="family-copy"><strong>{familyName}</strong><span>Участники · {memberNames.length}</span></div>
       </div>
       <SidebarNavigation active={active} counts={counts} onSelect={onSelect} />
-      <SidebarFamilyMembers names={memberNames} onSettings={onSettings} />
+      <SidebarFamilyMembers names={memberNames} onSettings={onSettings}>
+        <button
+          type="button"
+          className="profile-link"
+          aria-current={active === "series" ? "page" : undefined}
+          onClick={() => onSelect("series")}
+        >
+          <Tv size={17} /> Сериалы
+        </button>
+      </SidebarFamilyMembers>
     </aside>
   );
 }
