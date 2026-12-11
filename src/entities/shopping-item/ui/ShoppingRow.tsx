@@ -7,5 +7,5 @@ type Props = {
 };
 
 export function ShoppingRow({ item, onToggle }: Props) {
-  return <CheckableRow title={item.title} details={item.meta} checked={item.done} onToggle={onToggle} />;
+  return <CheckableRow title={item.title} details={item.meta} checked={item.done} onToggle={onToggle} className="shopping-row" />;
 }

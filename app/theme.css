@@ -18,6 +18,11 @@
   --danger: #ffc0ae;
   --danger-soft: #442b27;
   --danger-button: #a9493b;
+  --urgent: #ff9aa6;
+  --urgent-soft: #431923;
+  --success: #a0efb5;
+  --success-soft: #123523;
+  --success-line: #43835a;
   --warning: #f5d399;
   --warning-soft: #3a3020;
   --blue: #bfd9ff;
@@ -49,6 +54,11 @@
   --danger: #93382e;
   --danger-soft: #f8e9e3;
   --danger-button: #93382e;
+  --urgent: #a6192d;
+  --urgent-soft: #ffe4e8;
+  --success: #176435;
+  --success-soft: #e2f7e8;
+  --success-line: #71ac83;
   --warning: #69430f;
   --warning-soft: #fff1d9;
   --blue: #375d88;

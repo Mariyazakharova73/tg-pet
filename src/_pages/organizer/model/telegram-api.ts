@@ -10,6 +10,7 @@ export type TelegramSnapshot = {
   startInvite: string | null;
   invite: string | null;
   taskNotice?: string;
+  taskNoticeSent?: boolean;
 };
 
 export class TelegramRequestError extends Error {
@@ -50,5 +51,6 @@ export async function requestTelegram(command?: OrganizerCommand | { action: "si
     startInvite: readInvite(result.startInvite),
     invite: readInvite(result.invite),
     taskNotice: typeof result.taskNotice === "string" ? result.taskNotice : undefined,
+    taskNoticeSent: typeof result.taskNoticeSent === "boolean" ? result.taskNoticeSent : undefined,
   };
 }

@@ -6,12 +6,15 @@ import type { OrganizerData, RecordList } from "./organizer-data";
 
 type Result = void | Promise<void>;
 
+export type TaskNotice = { message: string; warning: boolean };
+type TaskResult = void | Promise<TaskNotice | undefined>;
+
 export type OrganizerController = {
   data: OrganizerData | null;
   cannotSave: boolean;
   saveItem: (details: ShoppingDetails, id?: number) => Result;
-  saveTask: (details: TaskDetails, id?: number) => Result;
-  remindTask?: (id: number) => Promise<void>;
+  saveTask: (details: TaskDetails, id?: number) => TaskResult;
+  remindTask?: (id: number) => Promise<TaskNotice | undefined>;
   saveAppointment: (details: AppointmentDetails, id?: number) => Result;
   saveSeries: (title: string, id?: number) => Result;
   setSeriesWatched: (id: number, watched: boolean) => Result;

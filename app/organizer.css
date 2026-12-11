@@ -176,6 +176,7 @@
   font-weight: 700;
 }
 
+.shopping-row .row-main strong,
 .task-row .row-main strong {
   font-size: 16px;
   line-height: 1.35;
@@ -195,8 +196,8 @@
   margin-inline-end: 6px;
   padding: 2px 6px;
   border-radius: 6px;
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: var(--urgent-soft);
+  color: var(--urgent);
   font-size: 11px;
   font-weight: 700;
 }
@@ -238,13 +239,6 @@
   cursor: wait;
 }
 
-.task-notice {
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 .record-actions button:last-child:hover,
 .overdue-label,
 .form-error {
@@ -275,19 +269,32 @@
 }
 
 .toast {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   position: fixed;
   right: 22px;
   bottom: 22px;
   z-index: 20;
   max-width: min(360px, calc(100vw - 32px));
   padding: 13px 17px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--success-line);
   border-radius: 12px;
-  background: var(--card);
+  background: var(--success-soft);
   box-shadow: var(--shadow);
-  color: var(--ink);
+  color: var(--success);
   font-size: 13px;
   font-weight: 700;
+}
+
+.toast svg {
+  flex: 0 0 auto;
+}
+
+.toast-warning {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .connection-screen {

@@ -10,7 +10,6 @@ type State = { phase: "loading" } | { phase: "error"; message: string } | { phas
 export function useTelegramOrganizer() {
   const [state, setState] = useState<State>({ phase: "loading" });
   const [syncError, setSyncError] = useState("");
-  const [taskNotice, setTaskNotice] = useState("");
   const revision = useRef(0);
   const pendingWrites = useRef(0);
   const latestRead = useRef(0);
@@ -101,10 +100,12 @@ export function useTelegramOrganizer() {
 
   const run = async (command: OrganizerCommand) => { await send(command); };
   async function notify(command: Extract<OrganizerCommand, { action: "saveTask" | "remindTask" }>) {
-    setTaskNotice("");
     const snapshot = await send(command);
     if (snapshot.taskNotice) {
-      setTaskNotice(command.action === "saveTask" ? `Дело сохранено. ${snapshot.taskNotice}` : snapshot.taskNotice);
+      return {
+        message: command.action === "saveTask" ? `Дело сохранено. ${snapshot.taskNotice}` : snapshot.taskNotice,
+        warning: snapshot.taskNoticeSent !== true,
+      };
     }
   }
 
@@ -123,5 +124,5 @@ export function useTelegramOrganizer() {
     saveFamily: (family) => run({ action: "saveFamily", family }),
   };
 
-  return { state, connect, run, send, organizer, syncError, taskNotice };
+  return { state, connect, run, send, organizer, syncError };
 }

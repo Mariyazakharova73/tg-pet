@@ -10,7 +10,7 @@ import { TelegramReminderPermission } from "./TelegramReminderPermission";
 type TelegramWindow = Window & { Telegram?: { WebApp?: { initData?: string; ready: () => void } } };
 
 export function TelegramOrganizerPage({ botUsername }: { botUsername: string }) {
-  const { state, connect, run, send, organizer, syncError, taskNotice } = useTelegramOrganizer();
+  const { state, connect, run, send, organizer, syncError } = useTelegramOrganizer();
 
   function start() {
     const app = (window as TelegramWindow).Telegram?.WebApp;
@@ -35,7 +35,6 @@ export function TelegramOrganizerPage({ botUsername }: { botUsername: string }) 
         <OrganizerView
           organizer={organizer}
           syncError={syncError}
-          taskNotice={taskNotice}
           cloudSettings={{
             editableFamily: state.snapshot.isFamilyOwner,
             editableMembers: state.snapshot.managedMembers,

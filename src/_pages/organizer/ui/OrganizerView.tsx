@@ -7,7 +7,7 @@ import { useAsyncAction } from "@/shared/lib/useAsyncAction";
 import { Toast } from "@/shared/ui";
 import { OrganizerSidebar, type OrganizerTab } from "@/widgets/organizer-sidebar";
 import { getOverview, type RecordList } from "../model/organizer-data";
-import type { OrganizerController } from "../model/organizer-controller";
+import type { OrganizerController, TaskNotice } from "../model/organizer-controller";
 import { AppointmentsSection } from "./AppointmentsSection";
 import { FamilySettingsDialog } from "./FamilySettingsDialog";
 import { OrganizerHeader } from "./OrganizerHeader";
@@ -27,26 +27,28 @@ type Props = {
   organizer: OrganizerController;
   cloudSettings?: ComponentProps<typeof FamilySettingsDialog>["cloud"];
   syncError?: string;
-  taskNotice?: string;
 };
 
-export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice }: Props) {
+export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
   const toggle = useAsyncAction();
   const [active, setActive] = useState<OrganizerTab>("today");
   const [composer, setComposer] = useState<Selection | null>(null);
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<TaskNotice | null>(null);
 
-  function showToast(message: string) {
-    setToast(message);
-    window.setTimeout(() => setToast(""), 3000);
+  function showToast(message: string, warning = false) {
+    setToast({ message, warning });
   }
 
   useEffect(() => {
-    if (taskNotice) showToast(taskNotice);
-  }, [taskNotice]);
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), toast.warning ? 6000 : 3000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const remindTask = organizer.remindTask;
 
   useEffect(() => {
     const updateTime = () => setNow(new Date());
@@ -92,7 +94,6 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
           <p className="storage-warning" role="status">Браузер заблокировал сохранение. Пока страница открыта, изменения доступны здесь.</p>
         )}
         {(syncError || toggle.error) && <p className="storage-warning" role="status">{syncError || toggle.error}</p>}
-        {taskNotice && <p className="task-notice" role="status">{taskNotice}</p>}
         {active === "today" && (
           <TodaySection
             items={openItems}
@@ -125,7 +126,10 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
             onAdd={() => setComposer({ kind: "task" })}
             onEdit={(task) => setComposer({ kind: "task", id: task.id })}
             onRemove={(task) => setRemoval({ list: "tasks", id: task.id, title: task.title })}
-            onRemind={organizer.remindTask}
+            onRemind={remindTask && (async (id) => {
+              const notice = await remindTask(id);
+              if (notice) showToast(notice.message, notice.warning);
+            })}
             telegramMembers={cloudSettings?.reminderMembers}
           />
         )}
@@ -177,8 +181,8 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
           assignees={["Вы", ...family.members]}
           onClose={closeComposer}
           onSave={async (details) => {
-            await organizer.saveTask(details, composer.id);
-            showToast("Запись сохранена");
+            const notice = await organizer.saveTask(details, composer.id);
+            showToast(notice?.message ?? "Запись сохранена", notice?.warning);
             closeComposer();
           }}
         />
@@ -219,7 +223,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
           }}
         />
       )}
-      <Toast message={toast} />
+      {toast && <Toast message={toast.message} warning={toast.warning} />}
     </main>
   );
 }

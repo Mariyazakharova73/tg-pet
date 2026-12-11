@@ -116,8 +116,8 @@ export async function POST(request: NextRequest) {
         p_action: command.action,
         p_args: args,
       });
-    const taskNotice = notification && await notifyAssignee(config, notification, command.action === "remindTask");
-    return json({ ...data, invite, taskNotice });
+    const delivery = notification && await notifyAssignee(config, notification, command.action === "remindTask");
+    return json({ ...data, invite, taskNotice: delivery?.message, taskNoticeSent: delivery?.sent });
   } catch (error) {
     return failure(error);
   }
