@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { formText } from "@/shared/lib/form-text";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
-import { Button, ModalDialog } from "@/shared/ui";
+import { Button, ModalDialog, type ModalMotion } from "@/shared/ui";
 import type { LocalFamily } from "../model/family";
 import { ThemeSettings } from "./ThemeSettings";
 
@@ -18,9 +18,10 @@ type Props = {
   };
   onSave: (family: LocalFamily) => void | Promise<void>;
   onClose: () => void;
+  motion: ModalMotion;
 };
 
-export function FamilySettingsDialog({ family, cloud, onSave, onClose }: Props) {
+export function FamilySettingsDialog({ family, cloud, onSave, onClose, motion }: Props) {
   const [error, setError] = useState("");
   const saving = useAsyncAction();
 
@@ -45,7 +46,7 @@ export function FamilySettingsDialog({ family, cloud, onSave, onClose }: Props) 
   }
 
   return (
-    <ModalDialog title="Настройки семьи" onClose={() => saving.close(onClose)}>
+    <ModalDialog title="Настройки семьи" onClose={() => saving.close(onClose)} motion={motion}>
       <ThemeSettings />
       <form onSubmit={submit}>
         <label className="organizer-field">

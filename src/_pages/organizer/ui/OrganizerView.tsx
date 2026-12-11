@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentProps } from "react";
+import { useCallback, useEffect, useState, type ComponentProps } from "react";
 import { AppointmentForm } from "@/features/create-appointment";
 import { QuickAddDialog } from "@/features/quick-add";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
@@ -35,8 +35,16 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
   const [composer, setComposer] = useState<Selection | null>(null);
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [closingDialog, setClosingDialog] = useState<"composer" | "removal" | "settings" | null>(null);
   const [now, setNow] = useState(() => new Date());
   const [toast, setToast] = useState<TaskNotice | null>(null);
+
+  const finishClosingDialog = useCallback(() => {
+    if (closingDialog === "composer") setComposer(null);
+    if (closingDialog === "removal") setRemoval(null);
+    if (closingDialog === "settings") setSettingsOpen(false);
+    setClosingDialog(null);
+  }, [closingDialog]);
 
   function showToast(message: string, warning = false) {
     setToast({ message, warning });
@@ -69,7 +77,8 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
   const selectedTask = tasks.find((task) => task.id === composer?.id);
   const selectedAppointment = appointments.find((appointment) => appointment.id === composer?.id);
   const selectedSeries = series.find((entry) => entry.id === composer?.id);
-  const closeComposer = () => setComposer(null);
+  const closeComposer = () => setClosingDialog("composer");
+  const composerMotion = { closing: closingDialog === "composer", onClosed: finishClosingDialog };
   const toggleItem = (id: number) => void toggle.run(() => organizer.toggleItem(id));
   const toggleTask = (id: number) => void toggle.run(() => organizer.toggleTask(id));
 
@@ -153,6 +162,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
       </section>
       {composer?.kind === "series" && (composer.id === undefined || selectedSeries) && (
         <SeriesDialog
+          motion={composerMotion}
           initialTitle={selectedSeries?.title}
           onClose={closeComposer}
           onSave={async (title) => {
@@ -164,6 +174,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
       )}
       {composer?.kind === "shopping" && (composer.id === undefined || selectedItem) && (
         <QuickAddDialog
+          motion={composerMotion}
           kind="shopping"
           initial={selectedItem}
           onClose={closeComposer}
@@ -176,6 +187,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
       )}
       {composer?.kind === "task" && (composer.id === undefined || selectedTask) && (
         <QuickAddDialog
+          motion={composerMotion}
           kind="task"
           initial={selectedTask}
           assignees={["Вы", ...family.members]}
@@ -189,6 +201,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
       )}
       {composer?.kind === "appointment" && (composer.id === undefined || selectedAppointment) && (
         <AppointmentForm
+          motion={composerMotion}
           initial={selectedAppointment}
           reschedule={composer.reschedule}
           reminderMembers={cloudSettings?.reminderMembers}
@@ -203,11 +216,12 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
       {removal && (
         <RemoveRecordDialog
           title={removal.title}
-          onClose={() => setRemoval(null)}
+          motion={{ closing: closingDialog === "removal", onClosed: finishClosingDialog }}
+          onClose={() => setClosingDialog("removal")}
           onRemove={async () => {
             await organizer.remove(removal.list, removal.id);
             showToast("Запись удалена");
-            setRemoval(null);
+            setClosingDialog("removal");
           }}
         />
       )}
@@ -215,11 +229,12 @@ export function OrganizerView({ organizer, cloudSettings, syncError }: Props) {
         <FamilySettingsDialog
           family={family}
           cloud={cloudSettings}
-          onClose={() => setSettingsOpen(false)}
+          motion={{ closing: closingDialog === "settings", onClosed: finishClosingDialog }}
+          onClose={() => setClosingDialog("settings")}
           onSave={async (details) => {
             await organizer.saveFamily(details);
             showToast("Настройки сохранены");
-            setSettingsOpen(false);
+            setClosingDialog("settings");
           }}
         />
       )}
