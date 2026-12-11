@@ -8,10 +8,11 @@ import { formText } from "@/shared/lib/form-text";
 import { localDate } from "@/shared/lib/local-date";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
 import type { RecordVisibility } from "@/shared/model/record-visibility";
-import { Button, ModalDialog, VisibilityField } from "@/shared/ui";
+import { Button, ModalDialog, VisibilityField, type ModalMotion } from "@/shared/ui";
 
 type Props = {
   onClose: () => void;
+  motion: ModalMotion;
 } & (
   | { kind: "shopping"; initial?: ShoppingDetails; onSave: (details: ShoppingDetails) => void | Promise<void> }
   | {
@@ -62,7 +63,7 @@ export function QuickAddDialog(props: Props) {
   }
 
   return (
-    <ModalDialog title={title} icon={isShopping ? <ShoppingBasket size={22} /> : <ListChecks size={22} />} onClose={() => saving.close(props.onClose)}>
+    <ModalDialog title={title} icon={isShopping ? <ShoppingBasket size={22} /> : <ListChecks size={22} />} onClose={() => saving.close(props.onClose)} motion={props.motion}>
       <form onSubmit={submit}>
         <label className="organizer-field">
           Название

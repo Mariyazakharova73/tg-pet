@@ -90,6 +90,29 @@
   background: var(--backdrop, #070e1cba);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .organizer-dialog[data-closing] {
+    animation: organizer-dialog-exit 180ms ease-in both;
+  }
+
+  .organizer-dialog[data-closing]::backdrop {
+    animation: organizer-backdrop-exit 180ms ease-in both;
+  }
+}
+
+@keyframes organizer-dialog-exit {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes organizer-backdrop-exit {
+  to {
+    opacity: 0;
+  }
+}
+
 .organizer-field {
   display: grid;
   gap: 6px;

@@ -7,7 +7,7 @@ import { formText } from "@/shared/lib/form-text";
 import { isLocalDate, localDate } from "@/shared/lib/local-date";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
 import type { RecordVisibility } from "@/shared/model/record-visibility";
-import { Button, ModalDialog, VisibilityField } from "@/shared/ui";
+import { Button, ModalDialog, VisibilityField, type ModalMotion } from "@/shared/ui";
 
 type Props = {
   initial?: AppointmentDetails;
@@ -15,9 +15,10 @@ type Props = {
   reminderMembers?: { id: string; name: string }[];
   onSave: (appointment: AppointmentDetails) => void | Promise<void>;
   onCancel: () => void;
+  motion: ModalMotion;
 };
 
-export function AppointmentForm({ initial, reschedule = false, reminderMembers, onSave, onCancel }: Props) {
+export function AppointmentForm({ initial, reschedule = false, reminderMembers, onSave, onCancel, motion }: Props) {
   const [error, setError] = useState("");
   const saving = useAsyncAction();
   const [visibility, setVisibility] = useState<RecordVisibility>(initial?.visibility ?? "family");
@@ -61,6 +62,7 @@ export function AppointmentForm({ initial, reschedule = false, reminderMembers, 
       title={reschedule ? "Перенести приём" : initial ? "Редактировать приём" : "Новый приём"}
       icon={<Stethoscope size={22} />}
       onClose={() => saving.close(onCancel)}
+      motion={motion}
     >
       <form onSubmit={submit}>
         <label className="organizer-field">

@@ -1,6 +1,6 @@
 export { Button } from "./Button";
 export { CheckableRow } from "./CheckableRow";
-export { ModalDialog } from "./ModalDialog";
+export { ModalDialog, type ModalMotion } from "./ModalDialog";
 export { RecordActions } from "./RecordActions";
 export { SectionIntro } from "./SectionIntro";
 export { VisibilityField } from "./VisibilityField";

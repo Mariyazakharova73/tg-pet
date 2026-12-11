@@ -4,15 +4,16 @@ import { Tv } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { formText } from "@/shared/lib/form-text";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
-import { Button, ModalDialog } from "@/shared/ui";
+import { Button, ModalDialog, type ModalMotion } from "@/shared/ui";
 
 type Props = {
   initialTitle?: string;
   onSave: (title: string) => void | Promise<void>;
   onClose: () => void;
+  motion: ModalMotion;
 };
 
-export function SeriesDialog({ initialTitle, onSave, onClose }: Props) {
+export function SeriesDialog({ initialTitle, onSave, onClose, motion }: Props) {
   const saving = useAsyncAction();
   const [error, setError] = useState("");
 
@@ -24,7 +25,7 @@ export function SeriesDialog({ initialTitle, onSave, onClose }: Props) {
   }
 
   return (
-    <ModalDialog title={initialTitle === undefined ? "Добавить сериал" : "Редактировать сериал"} icon={<Tv size={22} />} onClose={() => saving.close(onClose)}>
+    <ModalDialog title={initialTitle === undefined ? "Добавить сериал" : "Редактировать сериал"} icon={<Tv size={22} />} onClose={() => saving.close(onClose)} motion={motion}>
       <form onSubmit={submit}>
         <label className="organizer-field">
           Название
