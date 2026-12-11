@@ -9,6 +9,8 @@ export type OrganizerCommand =
   | { action: "saveTask"; id?: number; details: TaskDetails }
   | { action: "remindTask"; id: number }
   | { action: "saveAppointment"; id?: number; details: AppointmentDetails }
+  | { action: "saveSeries"; id?: number; title: string }
+  | { action: "setSeriesWatched"; id: number; watched: boolean }
   | { action: "toggleItem" | "toggleTask"; id: number }
   | { action: "remove"; list: RecordList; id: number }
   | { action: "saveFamily"; family: LocalFamily }

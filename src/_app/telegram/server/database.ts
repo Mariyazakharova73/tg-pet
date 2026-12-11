@@ -11,7 +11,7 @@ export class DatabaseError extends Error {
 export async function callDatabase(
   config: TelegramConfig,
   procedure: "vmeste_sign_in" | "vmeste_execute" | "vmeste_task_notification"
-    | "vmeste_claim_appointment_reminders" | "vmeste_telegram_purchase_batch",
+    | "vmeste_claim_appointment_reminders" | "vmeste_telegram_purchase_batch" | "vmeste_series",
   params: Record<string, unknown>,
 ) {
   const response = await fetch(`${config.supabaseUrl}/rest/v1/rpc/${procedure}`, {

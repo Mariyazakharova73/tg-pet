@@ -107,8 +107,11 @@ export async function POST(request: NextRequest) {
     const args = command.action === "joinFamily" ? { memberName: command.memberName, codeHash: hashToken(command.code) }
       : invite ? { codeHash: hashToken(invite) } : command;
     const taskAction = command.action === "saveTask" || command.action === "remindTask";
+    const seriesAction = command.action === "saveSeries" || command.action === "setSeriesWatched"
+      || (command.action === "remove" && command.list === "series");
+    const procedure = taskAction ? "vmeste_task_notification" : seriesAction ? "vmeste_series" : "vmeste_execute";
     const { notification, ...data }: { notification?: TaskNotification; [key: string]: unknown } =
-      await callDatabase(config, taskAction ? "vmeste_task_notification" : "vmeste_execute", {
+      await callDatabase(config, procedure, {
         p_session: session,
         p_action: command.action,
         p_args: args,

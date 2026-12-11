@@ -43,6 +43,24 @@ export function useOrganizer() {
     }));
   }
 
+  function saveSeries(title: string, recordId?: number) {
+    update((current) => ({
+      ...current,
+      series: saveRecord(current.series, recordId, (previous, id) => ({
+        id,
+        title,
+        watched: previous?.watched ?? false,
+      })),
+    }));
+  }
+
+  function setSeriesWatched(id: number, watched: boolean) {
+    update((current) => ({
+      ...current,
+      series: current.series.map((entry) => entry.id === id ? { ...entry, watched } : entry),
+    }));
+  }
+
   function toggleTask(id: number) {
     update((current) => ({
       ...current,
@@ -58,5 +76,5 @@ export function useOrganizer() {
     update((current) => ({ ...current, family }));
   }
 
-  return { data, cannotSave, saveItem, saveTask, saveAppointment, toggleItem, toggleTask, remove, saveFamily };
+  return { data, cannotSave, saveItem, saveTask, saveAppointment, saveSeries, setSeriesWatched, toggleItem, toggleTask, remove, saveFamily };
 }

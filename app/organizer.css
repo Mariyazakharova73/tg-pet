@@ -1,3 +1,56 @@
+.content {
+  min-width: 0;
+}
+
+.topbar {
+  max-width: 1076px;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--hero);
+  box-shadow: var(--shadow);
+}
+
+.topbar .eyebrow {
+  color: var(--accent);
+}
+
+.panel,
+.full-panel,
+.appointment-card {
+  box-shadow: var(--shadow);
+}
+
+.panel h3 {
+  font-size: 19px;
+}
+
+.panel .list-row {
+  min-height: 48px;
+}
+
+.row-main strong,
+.appointment-row strong {
+  font-size: 14px;
+}
+
+.row-main small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.nav-item:not(.active):hover,
+.profile-link:hover {
+  background: var(--neutral);
+}
+
+.profile-link {
+  min-height: 40px;
+  padding-inline: 8px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
 .modal.organizer-dialog {
   position: fixed;
   inset: 0;
@@ -10,7 +63,7 @@
 }
 
 .organizer-dialog::backdrop {
-  background: #1f302c55;
+  background: var(--backdrop, #070d0aba);
 }
 
 .organizer-field {
@@ -26,15 +79,15 @@
   width: 100%;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid #dfe7e2;
+  border: 1px solid var(--field-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--field);
   color: var(--ink);
   font: 400 14px "DM Sans", sans-serif;
 }
 
 .organizer-dialog .organizer-field :is(input, select, textarea):focus-visible {
-  outline: 2px solid #69aa8e;
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 
@@ -84,6 +137,11 @@
   color: var(--accent);
 }
 
+.theme-option:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .modal .theme-option input {
   width: auto;
   margin: 0;
@@ -116,7 +174,7 @@
 }
 
 .task-row .task-date {
-  color: #355d51;
+  color: var(--accent);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
@@ -127,8 +185,8 @@
   margin-inline-end: 6px;
   padding: 2px 6px;
   border-radius: 6px;
-  background: #fae7df;
-  color: #8c3427;
+  background: var(--danger-soft);
+  color: var(--danger);
   font-size: 11px;
   font-weight: 700;
 }
@@ -158,11 +216,11 @@
   place-items: center;
   border-radius: 8px;
   background: transparent;
-  color: #596e65;
+  color: var(--muted);
 }
 
 .record-actions button:hover {
-  background: #edf4ef;
+  background: var(--accent-soft);
 }
 
 .record-actions button:disabled {
@@ -173,24 +231,25 @@
 .task-notice {
   padding: 12px;
   border-radius: 8px;
-  background: #edf4ef;
-  color: #355447;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .record-actions button:last-child:hover,
 .overdue-label,
 .form-error {
-  color: #9c4339;
+  color: var(--danger);
 }
 
 .button.danger-button {
-  background: #9c4339;
+  background: var(--danger-button);
+  color: white;
 }
 
 .empty-message,
 .app-loading {
   padding: 12px 0;
-  color: #52635c;
+  color: var(--muted);
   font-size: 14px;
 }
 
@@ -201,8 +260,8 @@
 .storage-warning {
   padding: 12px;
   border-radius: 8px;
-  background: #fff1d9;
-  color: #654214;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .connection-screen {
@@ -217,7 +276,7 @@
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff;
+  background: var(--card);
 }
 
 .connection-card h1 {
@@ -226,7 +285,7 @@
 }
 
 .connection-card p {
-  color: #52635c;
+  color: var(--muted);
 }
 
 .connection-card .organizer-field input {
@@ -237,7 +296,7 @@
 }
 
 .connection-card a {
-  color: #1e5d4e;
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -258,7 +317,7 @@
 
 .field-hint {
   margin: 8px 0 0;
-  color: #52635c;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -276,18 +335,18 @@
   padding: 8px 12px;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: #52635c;
+  color: var(--muted);
   font-size: 14px;
   font-weight: 700;
 }
 
 .visibility-tabs [aria-selected="true"] {
-  border-bottom-color: #2d7660;
-  color: #1e5d4e;
+  border-bottom-color: var(--primary);
+  color: var(--accent);
 }
 
 .visibility-tabs [role="tab"]:focus-visible {
-  outline: 2px solid #2d7660;
+  outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
 
@@ -295,8 +354,8 @@
   display: inline-block;
   padding: 2px 6px;
   border-radius: 5px;
-  background: #e9f4ef;
-  color: #355d51;
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 10px;
   font-weight: 700;
   line-height: 1.4;
@@ -304,8 +363,8 @@
 }
 
 .visibility-label.personal {
-  background: #eeeafa;
-  color: #554580;
+  background: var(--violet-soft);
+  color: var(--violet);
 }
 
 @media (max-width: 650px) {

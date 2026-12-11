@@ -16,16 +16,23 @@ function text(value: unknown, limit: number, optional = false) {
 }
 
 function recordId(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value <= 2_147_483_647;
 }
 
 export function readCommand(input: Record<string, unknown>): OrganizerCommand | null {
   const { action, id, list } = input;
   const details = object(input.details);
   if (action === "createInvite") return { action };
-  if (action === "remindTask" && recordId(id) && id <= 2_147_483_647) return { action, id };
+  if (action === "remindTask" && recordId(id)) return { action, id };
+  if (action === "saveSeries" && (id === undefined || recordId(id))) {
+    const title = text(input.title, 120);
+    return title ? { action, id, title } : null;
+  }
+  if (action === "setSeriesWatched" && recordId(id) && typeof input.watched === "boolean") {
+    return { action, id, watched: input.watched };
+  }
   if ((action === "toggleItem" || action === "toggleTask") && recordId(id)) return { action, id };
-  if (action === "remove" && recordId(id) && (list === "items" || list === "tasks" || list === "appointments")) {
+  if (action === "remove" && recordId(id) && (list === "items" || list === "tasks" || list === "appointments" || list === "series")) {
     return { action, id, list };
   }
   if (action === "createFamily" || action === "joinFamily") {

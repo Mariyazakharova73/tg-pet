@@ -1,4 +1,5 @@
 import { appointmentStatuses, type Appointment } from "@/entities/appointment";
+import type { Series } from "@/entities/series";
 import type { ShoppingItem } from "@/entities/shopping-item";
 import type { Task } from "@/entities/task";
 import { isLocalDate, localDate } from "@/shared/lib/local-date";
@@ -10,9 +11,10 @@ export type OrganizerData = {
   items: ShoppingItem[];
   tasks: Task[];
   appointments: Appointment[];
+  series: Series[];
 };
 
-export type RecordList = "items" | "tasks" | "appointments";
+export type RecordList = "items" | "tasks" | "appointments" | "series";
 
 type StoredRecord<T> = Omit<T, "visibility"> & { visibility?: RecordVisibility };
 type StoredTask = StoredRecord<Omit<Task, "priority">> & { priority?: unknown };
@@ -28,6 +30,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isItem(value: unknown): value is ShoppingItem {
   return isRecord(value) && Number.isSafeInteger(value.id)
     && typeof value.title === "string" && typeof value.meta === "string" && typeof value.done === "boolean";
+}
+
+function isSeries(value: unknown): value is Series {
+  return isRecord(value) && Number.isSafeInteger(value.id)
+    && typeof value.title === "string" && typeof value.watched === "boolean";
 }
 
 function isTask(value: unknown): value is StoredTask {
@@ -65,12 +72,15 @@ export function readOrganizerData(data: unknown): OrganizerData | undefined {
     || !Array.isArray(data.items) || !data.items.every(isItem)
     || !Array.isArray(data.tasks) || !data.tasks.every(isTask)
     || !Array.isArray(data.appointments) || !data.appointments.every(isAppointment)) return;
+  const series = data.series ?? [];
+  if (!Array.isArray(series) || !series.every(isSeries)) return;
 
   return {
     family: data.family,
     items: data.items,
     tasks: data.tasks.map((task) => ({ ...withVisibility(task), priority: task.priority === "urgent" ? "urgent" : "normal" })),
     appointments: data.appointments.map(withVisibility),
+    series,
   };
 }
 

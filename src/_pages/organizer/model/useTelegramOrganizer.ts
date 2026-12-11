@@ -115,6 +115,8 @@ export function useTelegramOrganizer() {
     saveTask: (details, id) => notify({ action: "saveTask", details, id }),
     remindTask: (id) => notify({ action: "remindTask", id }),
     saveAppointment: (details, id) => run({ action: "saveAppointment", details, id }),
+    saveSeries: (title, id) => run({ action: "saveSeries", title, id }),
+    setSeriesWatched: (id, watched) => run({ action: "setSeriesWatched", id, watched }),
     toggleItem: (id) => run({ action: "toggleItem", id }),
     toggleTask: (id) => run({ action: "toggleTask", id }),
     remove: (list, id) => run({ action: "remove", list, id }),

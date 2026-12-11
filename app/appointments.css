@@ -9,7 +9,7 @@
 
 .appointment-card .appointment-time,
 .appointment-row .appointment-date {
-  color: #355d51;
+  color: var(--accent);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
@@ -48,16 +48,16 @@
   align-self: flex-start;
   padding: 3px 8px;
   border-radius: 6px;
-  color: #355d51;
-  background: #e9f4ef;
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .appointment-status.cancelled {
-  color: #7b4540;
-  background: #f9ebe8;
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .appointment-status.completed {
-  color: #4f625b;
-  background: #edf1ee;
+  color: var(--muted);
+  background: var(--neutral);
 }

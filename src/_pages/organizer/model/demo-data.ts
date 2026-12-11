@@ -45,5 +45,5 @@ export function createDemoData() {
       color: "blue",
     },
   ];
-  return { family: demoFamily, items: initialItems, tasks, appointments };
+  return { family: demoFamily, items: initialItems, tasks, appointments, series: [] };
 }
