@@ -2,6 +2,20 @@
   min-width: 0;
 }
 
+.sidebar-home {
+  align-self: flex-start;
+  margin: 0 0 18px 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.sidebar-home img {
+  display: block;
+}
+
 .topbar {
   max-width: 1076px;
   padding: clamp(18px, 3vw, 32px);
@@ -401,6 +415,10 @@
 }
 
 @media (max-width: 650px) {
+  .sidebar-home {
+    margin: 0 0 10px 3px;
+  }
+
   .sidebar .sidebar-bottom {
     display: block;
     margin-top: 6px;

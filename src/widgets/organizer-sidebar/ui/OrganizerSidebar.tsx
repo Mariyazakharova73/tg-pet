@@ -1,4 +1,6 @@
-import { Sparkles, Tv } from "lucide-react";
+import Image from "next/image";
+import { Tv } from "lucide-react";
+import familyAvatar from "../../../../telegram-bot-avatar.png";
 import { SidebarFamilyMembers } from "./SidebarFamilyMembers";
 import { SidebarNavigation, type SidebarNavigationProps } from "./SidebarNavigation";
 
@@ -11,13 +13,15 @@ type Props = SidebarNavigationProps & {
 export function OrganizerSidebar({ active, counts, onSelect, familyName, memberNames, onSettings }: Props) {
   return (
     <aside className="sidebar">
-      <div className="brand">
-        <div className="brand-mark"><Sparkles size={18} strokeWidth={2.5} /></div>
-        <div>
-          <p className="brand-name">вместе</p>
-          <p className="brand-caption">семейный органайзер</p>
-        </div>
-      </div>
+      <button
+        type="button"
+        className="sidebar-home"
+        aria-label="Перейти на главную"
+        title="Перейти на главную"
+        onClick={() => onSelect("today")}
+      >
+        <Image src={familyAvatar} alt="" width={36} height={36} />
+      </button>
       <div className="family-switcher">
         <div className="family-avatar">{familyName[0]?.toLocaleUpperCase("ru-RU")}</div>
         <div className="family-copy"><strong>{familyName}</strong><span>Участники · {memberNames.length}</span></div>
