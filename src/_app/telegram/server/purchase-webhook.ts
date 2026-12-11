@@ -1,6 +1,7 @@
 import "server-only";
 
 import { timingSafeEqual } from "node:crypto";
+import { appointmentInput, prepareAppointment, resolveAppointment } from "./appointment-webhook";
 import { openAppButton, telegram } from "./bot-api";
 import { object } from "./commands";
 import { getTelegramConfig, type TelegramConfig } from "./config";
@@ -29,7 +30,7 @@ type PurchaseDraft =
   | { status: "pending" | "confirmed" | "cancelled"; titles: string[] }
   | { status: "family_required" | "expired" };
 
-const instructions = "Напишите «Купить сыр, молоко и хлеб», и я предложу добавить покупки в общий список.";
+const instructions = "Для покупок напишите «Купить сыр, молоко и хлеб». Для приёма — «13:00 Дима стоматолог».";
 const missingFamily = "Сначала откройте «Вместе» и создайте семью или примите приглашение.";
 
 function purchaseTitles(text: string) {
@@ -48,6 +49,8 @@ function purchaseList(titles: string[]) {
 async function prepare(config: TelegramConfig, message: Record<string, unknown>) {
   const chatId = privateChatId(message, message.from);
   if (chatId === null || typeof message.text !== "string" || !isPositiveInteger(message.message_id)) return;
+  const appointment = appointmentInput(message.text);
+  if (appointment) return prepareAppointment(config, chatId, message.message_id, appointment);
   const titles = purchaseTitles(message.text);
   let text = instructions;
 
@@ -86,8 +89,12 @@ async function prepare(config: TelegramConfig, message: Record<string, unknown>)
 async function resolve(config: TelegramConfig, callback: Record<string, unknown>) {
   const message = object(callback.message);
   const chatId = privateChatId(message, callback.from);
+  if (chatId === null || !isPositiveInteger(message?.message_id) || typeof callback.id !== "string") return;
+  if (typeof callback.data === "string" && callback.data.startsWith("v:")) {
+    return resolveAppointment(config, chatId, message.message_id, callback.id, callback.data);
+  }
   const data = typeof callback.data === "string" && /^purchase:(\d{1,15}):(confirm|cancel)$/.exec(callback.data);
-  if (chatId === null || !isPositiveInteger(message?.message_id) || typeof callback.id !== "string" || !data) return;
+  if (!data) return;
 
   const draft: PurchaseDraft = await callDatabase(config, "vmeste_telegram_purchase_batch", {
     p_telegram_id: chatId, p_message_id: Number(data[1]), p_action: data[2],

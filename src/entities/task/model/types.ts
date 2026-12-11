@@ -9,7 +9,7 @@ export function isTaskPriority(value: unknown): value is TaskPriority {
 export type TaskDetails = {
   title: string;
   owner: string;
-  date: string;
+  date?: string;
   visibility: RecordVisibility;
   priority: TaskPriority;
 };

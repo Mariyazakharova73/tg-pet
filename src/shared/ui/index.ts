@@ -6,3 +6,4 @@ export { SectionIntro } from "./SectionIntro";
 export { VisibilityField } from "./VisibilityField";
 export { VisibilityLabel } from "./VisibilityLabel";
 export { VisibilityTabs } from "./VisibilityTabs";
+export { Toast } from "./Toast";

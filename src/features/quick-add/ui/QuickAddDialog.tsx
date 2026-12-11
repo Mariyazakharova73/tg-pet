@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import type { ShoppingDetails } from "@/entities/shopping-item";
 import type { TaskDetails } from "@/entities/task";
 import { formText } from "@/shared/lib/form-text";
-import { isLocalDate, localDate } from "@/shared/lib/local-date";
+import { localDate } from "@/shared/lib/local-date";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
 import type { RecordVisibility } from "@/shared/model/record-visibility";
 import { Button, ModalDialog, VisibilityField } from "@/shared/ui";
@@ -52,13 +52,13 @@ export function QuickAddDialog(props: Props) {
     }
 
     const owner = visibility === "personal" ? "Вы" : assignee;
-    const date = formText(data, "date");
     const priority = formText(data, "priority") === "urgent" ? "urgent" : "normal";
-    if (!(owner === props.initial?.owner || props.assignees.includes(owner)) || !isLocalDate(date)) {
-      setError("Выберите ответственного и укажите срок.");
+    if (!(owner === props.initial?.owner || props.assignees.includes(owner))) {
+      setError("Выберите ответственного.");
       return;
     }
-    void saving.run(() => props.onSave({ title, owner, date, visibility, priority }));
+    const date = formText(data, "date");
+    void saving.run(() => props.onSave({ title, owner, ...(date ? { date } : {}), visibility, priority }));
   }
 
   return (
@@ -99,8 +99,8 @@ export function QuickAddDialog(props: Props) {
             </label>
             <div className="organizer-field-grid">
               <label className="organizer-field">
-                Срок
-                <input name="date" type="date" required defaultValue={props.initial?.date ?? localDate()} />
+                Срок (необязательно)
+                <input name="date" type="date" defaultValue={props.initial?.date} />
               </label>
               <label className="organizer-field">
                 Приоритет

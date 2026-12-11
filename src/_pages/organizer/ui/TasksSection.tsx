@@ -7,7 +7,6 @@ import { Button, RecordActions, SectionIntro, VisibilityTabs } from "@/shared/ui
 
 type Props = {
   tasks: Task[];
-  today: string;
   onToggle: (id: Task["id"]) => void;
   onAdd: () => void;
   onEdit: (task: Task) => void;
@@ -16,19 +15,16 @@ type Props = {
   telegramMembers?: { name: string }[];
 };
 
-export function TasksSection({ tasks, today, onToggle, onAdd, onEdit, onRemove, onRemind, telegramMembers }: Props) {
+export function TasksSection({ tasks, onToggle, onAdd, onEdit, onRemove, onRemind, telegramMembers }: Props) {
   const [tab, setTab] = useState<RecordVisibility>("family");
   const reminder = useAsyncAction();
   const sorted = tasks.filter((task) => task.visibility === tab)
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort((a, b) => a.title.localeCompare(b.title, "ru"));
   const openTasks = sorted.filter((task) => !task.done);
-  const regularTasks = openTasks.filter((task) => task.priority === "normal");
   const completedTasks = sorted.filter((task) => task.done);
   const groups = [
     { title: "Срочные", tasks: openTasks.filter((task) => task.priority === "urgent") },
-    { title: "Просрочено", tasks: regularTasks.filter((task) => task.date < today) },
-    { title: "Сегодня", tasks: regularTasks.filter((task) => task.date === today) },
-    { title: "Позже", tasks: regularTasks.filter((task) => task.date > today) },
+    { title: "Несрочные", tasks: openTasks.filter((task) => task.priority !== "urgent") },
   ].filter((group) => group.tasks.length > 0);
 
   function renderTask(task: Task) {

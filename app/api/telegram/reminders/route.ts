@@ -3,7 +3,7 @@ import { telegram } from "@/_app/telegram/server/bot-api";
 import { getTelegramConfig } from "@/_app/telegram/server/config";
 import { callDatabase } from "@/_app/telegram/server/database";
 
-type Reminder = { chat_id: string; appointment_time: string };
+type Reminder = { chat_id: string; appointment_time: string; appointment_person: string };
 
 function authorized(request: Request, secret: string) {
   const actual = Buffer.from(request.headers.get("authorization") ?? "");
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     try {
       const response = await telegram(config, "sendMessage", {
         chat_id: reminder.chat_id,
-        text: `«Вместе» напоминает: сегодня приём в ${reminder.appointment_time}. Вы указаны как сопровождающий.`,
+        text: `«Вместе» напоминает: завтра приём у ${reminder.appointment_person} в ${reminder.appointment_time}.`,
       }, 8_000);
       return response.ok;
     } catch {

@@ -95,7 +95,7 @@ export function AppointmentForm({ initial, reschedule = false, reminderMembers, 
             </select>
           </label>
         )}
-        {reminderMembers && <p id="companion-reminder-hint" className="field-hint">Участник получит напоминание в день приёма в 08:00 по Ульяновску, если разрешил сообщения от бота.</p>}
+        {reminderMembers && <p id="companion-reminder-hint" className="field-hint">Вся семья получит напоминание вечером накануне в 21:00 по Ульяновску, если участники разрешили сообщения от бота.</p>}
         {!linkedCompanion && (
           <label className="organizer-field">
             {reminderMembers ? "Имя другого сопровождающего" : "Сопровождающий"}

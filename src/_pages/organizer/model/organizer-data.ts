@@ -39,7 +39,8 @@ function isSeries(value: unknown): value is Series {
 
 function isTask(value: unknown): value is StoredTask {
   return isRecord(value) && Number.isSafeInteger(value.id)
-    && typeof value.title === "string" && typeof value.owner === "string" && isLocalDate(value.date)
+    && typeof value.title === "string" && typeof value.owner === "string"
+    && (value.date === undefined || isLocalDate(value.date))
     && typeof value.done === "boolean" && (value.visibility === undefined || isRecordVisibility(value.visibility))
     && (value.tone === "mint" || value.tone === "peach" || value.tone === "lavender");
 }
@@ -103,10 +104,10 @@ export function compareAppointments(a: Appointment, b: Appointment) {
 export function getOverview(data: OrganizerData, now = new Date()) {
   const today = localDate(0, now);
   const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  const dueTasks = data.tasks.filter((task) => !task.done && task.date <= today)
+  const dueTasks = data.tasks.filter((task) => !task.done)
     .sort((a, b) => {
       if (a.priority !== b.priority) return a.priority === "urgent" ? -1 : 1;
-      return a.date.localeCompare(b.date);
+      return a.title.localeCompare(b.title, "ru");
     });
   const upcomingAppointments: Appointment[] = [];
   const pastAppointments: Appointment[] = [];

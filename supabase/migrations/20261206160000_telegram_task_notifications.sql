@@ -68,9 +68,7 @@ begin
     update vmeste_private.records set task_reminded_at = null where id = task.id;
   end if;
 
-  notification := jsonb_build_object(
-    'chatId', recipient, 'title', task.details ->> 'title', 'date', task.details ->> 'date'
-  );
+  notification := jsonb_build_object('chatId', recipient, 'title', task.details ->> 'title');
   return snapshot || jsonb_build_object('notification', notification);
 end;
 $$;

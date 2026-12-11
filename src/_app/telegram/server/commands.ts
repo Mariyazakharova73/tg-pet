@@ -65,14 +65,16 @@ export function readCommand(input: Record<string, unknown>): OrganizerCommand | 
   }
 
   const { visibility, date } = details;
-  if (!isRecordVisibility(visibility) || !isLocalDate(date)) return null;
+  if (!isRecordVisibility(visibility)) return null;
   if (action === "saveTask") {
     const owner = text(details.owner, 50);
     const { priority = "normal" } = details;
-    return owner && isTaskPriority(priority) ? { action, id, details: { title, owner, date, visibility, priority } } : null;
+    return owner && isTaskPriority(priority) && (date === undefined || isLocalDate(date))
+      ? { action, id, details: { title, owner, ...(date ? { date } : {}), visibility, priority } } : null;
   }
 
   if (action === "saveAppointment") {
+    if (!isLocalDate(date)) return null;
     const person = text(details.person, 80);
     const place = text(details.place, 200, true);
     const companion = text(details.companion, 80, true);

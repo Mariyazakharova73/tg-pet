@@ -4,6 +4,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { AppointmentForm } from "@/features/create-appointment";
 import { QuickAddDialog } from "@/features/quick-add";
 import { useAsyncAction } from "@/shared/lib/useAsyncAction";
+import { Toast } from "@/shared/ui";
 import { OrganizerSidebar, type OrganizerTab } from "@/widgets/organizer-sidebar";
 import { getOverview, type RecordList } from "../model/organizer-data";
 import type { OrganizerController } from "../model/organizer-controller";
@@ -36,6 +37,16 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  const [toast, setToast] = useState("");
+
+  function showToast(message: string) {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 3000);
+  }
+
+  useEffect(() => {
+    if (taskNotice) showToast(taskNotice);
+  }, [taskNotice]);
 
   useEffect(() => {
     const updateTime = () => setNow(new Date());
@@ -88,7 +99,10 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
             tasks={dueTasks}
             appointments={upcomingAppointments}
             pastAppointments={pastAppointments}
-            onCompleteAppointment={(appointment) => organizer.saveAppointment({ ...appointment, status: "completed" }, appointment.id)}
+            onCompleteAppointment={async (appointment) => {
+              await organizer.saveAppointment({ ...appointment, status: "completed" }, appointment.id);
+              showToast("Запись сохранена");
+            }}
             onRescheduleAppointment={(id) => setComposer({ kind: "appointment", id, reschedule: true })}
             onToggleItem={toggleItem}
             onToggleTask={toggleTask}
@@ -107,7 +121,6 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
         {active === "tasks" && (
           <TasksSection
             tasks={tasks}
-            today={today}
             onToggle={toggleTask}
             onAdd={() => setComposer({ kind: "task" })}
             onEdit={(task) => setComposer({ kind: "task", id: task.id })}
@@ -140,6 +153,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
           onClose={closeComposer}
           onSave={async (title) => {
             await organizer.saveSeries(title, composer.id);
+            showToast("Запись сохранена");
             closeComposer();
           }}
         />
@@ -151,6 +165,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
           onClose={closeComposer}
           onSave={async (details) => {
             await organizer.saveItem(details, composer.id);
+            showToast("Запись сохранена");
             closeComposer();
           }}
         />
@@ -163,6 +178,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
           onClose={closeComposer}
           onSave={async (details) => {
             await organizer.saveTask(details, composer.id);
+            showToast("Запись сохранена");
             closeComposer();
           }}
         />
@@ -175,6 +191,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
           onCancel={closeComposer}
           onSave={async (details) => {
             await organizer.saveAppointment(details, composer.id);
+            showToast("Запись сохранена");
             closeComposer();
           }}
         />
@@ -185,6 +202,7 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
           onClose={() => setRemoval(null)}
           onRemove={async () => {
             await organizer.remove(removal.list, removal.id);
+            showToast("Запись удалена");
             setRemoval(null);
           }}
         />
@@ -196,10 +214,12 @@ export function OrganizerView({ organizer, cloudSettings, syncError, taskNotice 
           onClose={() => setSettingsOpen(false)}
           onSave={async (details) => {
             await organizer.saveFamily(details);
+            showToast("Настройки сохранены");
             setSettingsOpen(false);
           }}
         />
       )}
+      <Toast message={toast} />
     </main>
   );
 }

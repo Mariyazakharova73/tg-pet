@@ -1,6 +1,8 @@
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
+select cron.unschedule('vmeste-appointment-reminders');
+
 select cron.schedule(
   'vmeste-appointment-reminders',
   '* * * * *',
@@ -14,7 +16,7 @@ select cron.schedule(
     cross join vault.decrypted_secrets secret
     where project.name = 'vmeste_app_url'
       and secret.name = 'vmeste_cron_secret'
-      and (now() at time zone 'Europe/Ulyanovsk')::time >= time '08:00'
-      and (now() at time zone 'Europe/Ulyanovsk')::time < time '08:20';
+      and (now() at time zone 'Europe/Ulyanovsk')::time >= time '21:00'
+      and (now() at time zone 'Europe/Ulyanovsk')::time < time '21:20';
   $job$
 );
