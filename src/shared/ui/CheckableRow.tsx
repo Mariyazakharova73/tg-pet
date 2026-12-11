@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from "lucide-react";
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
 type Props = {
@@ -21,7 +21,6 @@ export function CheckableRow({ title, details, checked, onToggle, className, ind
         <strong>{title}</strong>
         <small>{details}</small>
       </span>
-      <ChevronRight size={16} className="row-arrow" />
     </button>
   );
 }
