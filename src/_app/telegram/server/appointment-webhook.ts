@@ -2,6 +2,7 @@ import "server-only";
 
 import { isLocalDate } from "@/shared/lib/local-date";
 import { openAppButton, telegram } from "./bot-api";
+import { chatMenu } from "./chat-menu";
 import type { TelegramConfig } from "./config";
 import { callDatabase } from "./database";
 
@@ -46,8 +47,8 @@ function draftMessage(config: TelegramConfig, draft: Draft, sourceId: number, pa
   }
   const keyboard: ReturnType<typeof button>[][] = [];
   const message = (text: string) => ({ text, reply_markup: { inline_keyboard: keyboard } });
-  if (draft.status === "expired") return message("Черновик истёк. Отправьте фразу ещё раз.");
-  if (draft.status === "cancelled") return message("Приём не сохранён. Чтобы начать заново, отправьте фразу ещё раз.");
+  if (draft.status === "expired") return { text: "Черновик истёк.", reply_markup: chatMenu(config) };
+  if (draft.status === "cancelled") return { text: "Приём не сохранён.", reply_markup: chatMenu(config) };
 
   const summary = `Пациент: ${draft.person}\nВрач или клиника: ${draft.title}\nВремя: ${draft.time}`
     + (draft.date ? `\nДата: ${draft.date.split("-").reverse().join(".")}` : "");
@@ -84,7 +85,9 @@ function draftMessage(config: TelegramConfig, draft: Draft, sourceId: number, pa
   }
 
   const details = `${summary}\nСопровождающий: ${draft.companion ?? "не выбран"}`;
-  if (draft.status === "confirmed") return message(`Приём сохранён.\n\n${details}`);
+  if (draft.status === "confirmed") {
+    return { text: `Приём сохранён.\n\n${details}`, reply_markup: chatMenu(config) };
+  }
   keyboard.push([button("Подтвердить", "confirm"), ...cancel]);
   return message(`Добавить приём в общий список семьи?\n\n${details}`);
 }

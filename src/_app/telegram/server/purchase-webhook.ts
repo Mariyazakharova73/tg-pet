@@ -3,6 +3,7 @@ import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { appointmentInput, prepareAppointment, resolveAppointment } from "./appointment-webhook";
 import { openAppButton, telegram } from "./bot-api";
+import { chatMenu, chatPrompts } from "./chat-menu";
 import { object } from "./commands";
 import { getTelegramConfig, type TelegramConfig } from "./config";
 import { callDatabase } from "./database";
@@ -30,13 +31,13 @@ type PurchaseDraft =
   | { status: "pending" | "confirmed" | "cancelled"; titles: string[] }
   | { status: "family_required" | "expired" };
 
-const instructions = "Для покупок напишите «Купить сыр, молоко и хлеб». Для приёма — «13:00 Дима стоматолог».";
+const instructions = "Что добавим?";
 const missingFamily = "Сначала откройте «Вместе» и создайте семью или примите приглашение.";
 
-function purchaseTitles(text: string) {
+function purchaseTitles(text: string, fromPrompt: boolean) {
   const purchase = /^(?:купить|купи)(?:\s*:\s*|\s+)([\s\S]+)$/iu.exec(text.trim())?.[1];
-  if (!purchase) return [];
-  return purchase
+  const list = purchase ?? (fromPrompt ? text : "");
+  return list
     .split(/(?:(?<!\d),|,(?!\d)|;|\r?\n)[ \t]*(?:и[ \t]+)?|\s+и\s+/iu)
     .map((title) => title.trim().replace(/\s+/gu, " "))
     .filter(Boolean);
@@ -46,12 +47,36 @@ function purchaseList(titles: string[]) {
   return titles.length === 1 ? titles[0] : titles.map((title) => `• ${title}`).join("\n");
 }
 
+function repliedToPrompt(config: TelegramConfig, message: Record<string, unknown>) {
+  const reply = object(message.reply_to_message);
+  const sender = object(reply?.from);
+  if (sender?.is_bot !== true || typeof sender.username !== "string"
+    || sender.username.toLowerCase() !== config.botUsername.toLowerCase()) return;
+  if (reply?.text === chatPrompts.purchase) return "purchase";
+  if (reply?.text === chatPrompts.appointment) return "appointment";
+}
+
+async function askForDetails(config: TelegramConfig, chatId: number, kind: keyof typeof chatPrompts) {
+  const response = await telegram(config, "sendMessage", {
+    chat_id: chatId, text: chatPrompts[kind],
+    reply_markup: {
+      force_reply: true,
+      input_field_placeholder: kind === "purchase" ? "Молоко, хлеб и сыр" : "13:00 Дима стоматолог",
+    },
+  });
+  if (!response.ok) throw new Error("Telegram did not accept the prompt");
+}
+
 async function prepare(config: TelegramConfig, message: Record<string, unknown>) {
   const chatId = privateChatId(message, message.from);
   if (chatId === null || typeof message.text !== "string" || !isPositiveInteger(message.message_id)) return;
-  const appointment = appointmentInput(message.text);
+  const prompt = message.text.trimStart().startsWith("/") ? undefined : repliedToPrompt(config, message);
+  const appointment = prompt === "purchase" ? null : appointmentInput(message.text);
+  if (prompt === "appointment" && (!appointment || "invalid" in appointment)) {
+    return askForDetails(config, chatId, "appointment");
+  }
   if (appointment) return prepareAppointment(config, chatId, message.message_id, appointment);
-  const titles = purchaseTitles(message.text);
+  const titles = purchaseTitles(message.text, prompt === "purchase");
   let text = instructions;
 
   if (titles.length > 20) {
@@ -81,7 +106,8 @@ async function prepare(config: TelegramConfig, message: Record<string, unknown>)
   }
 
   const response = await telegram(config, "sendMessage", {
-    chat_id: chatId, text, reply_markup: { inline_keyboard: [[openAppButton(config)]] },
+    chat_id: chatId, text,
+    reply_markup: text === missingFamily ? { inline_keyboard: [[openAppButton(config)]] } : chatMenu(config),
   });
   if (!response.ok) throw new Error("Telegram did not accept the instructions");
 }
@@ -90,6 +116,12 @@ async function resolve(config: TelegramConfig, callback: Record<string, unknown>
   const message = object(callback.message);
   const chatId = privateChatId(message, callback.from);
   if (chatId === null || !isPositiveInteger(message?.message_id) || typeof callback.id !== "string") return;
+  if (callback.data === "menu:purchase" || callback.data === "menu:appointment") {
+    const kind = callback.data === "menu:purchase" ? "purchase" : "appointment";
+    await askForDetails(config, chatId, kind);
+    await telegram(config, "answerCallbackQuery", { callback_query_id: callback.id }).catch(() => undefined);
+    return;
+  }
   if (typeof callback.data === "string" && callback.data.startsWith("v:")) {
     return resolveAppointment(config, chatId, message.message_id, callback.id, callback.data);
   }
@@ -115,7 +147,7 @@ async function resolve(config: TelegramConfig, callback: Record<string, unknown>
       text: draft.status === "confirmed" && draft.titles.length > 1 ? `Добавлено позиций: ${draft.titles.length}` : text,
     }),
     telegram(config, "editMessageText", {
-      chat_id: chatId, message_id: message.message_id, text, reply_markup: { inline_keyboard: [] },
+      chat_id: chatId, message_id: message.message_id, text, reply_markup: chatMenu(config),
     }),
   ]);
 }
