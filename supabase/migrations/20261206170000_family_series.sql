@@ -1,7 +1,8 @@
 begin;
 
 alter table vmeste_private.records
-  drop constraint records_kind_check,
+  drop constraint if exists records_kind_check,
+  drop constraint if exists records_series_shared,
   add constraint records_kind_check check (kind in ('items', 'tasks', 'appointments', 'series')),
   add constraint records_series_shared check (kind <> 'series' or visibility = 'family');
 
@@ -56,7 +57,7 @@ as $$
   );
 $$;
 
-create function public.vmeste_series(p_session text, p_action text, p_args jsonb)
+create or replace function public.vmeste_series(p_session text, p_action text, p_args jsonb)
 returns jsonb
 language plpgsql
 security definer
@@ -99,5 +100,7 @@ $$;
 
 revoke all on function public.vmeste_series(text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.vmeste_series(text, text, jsonb) to service_role;
+
+notify pgrst, 'reload schema';
 
 commit;

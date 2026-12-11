@@ -1,8 +1,8 @@
 begin;
 
-alter table vmeste_private.records add column task_reminded_at timestamptz;
+alter table vmeste_private.records add column if not exists task_reminded_at timestamptz;
 
-create function public.vmeste_task_notification(p_session text, p_action text, p_args jsonb)
+create or replace function public.vmeste_task_notification(p_session text, p_action text, p_args jsonb)
 returns jsonb
 language plpgsql
 security definer
@@ -77,5 +77,7 @@ $$;
 
 revoke all on function public.vmeste_task_notification(text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.vmeste_task_notification(text, text, jsonb) to service_role;
+
+notify pgrst, 'reload schema';
 
 commit;
